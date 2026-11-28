@@ -12,6 +12,7 @@ import type { GroceryTag, UniversalTag, BusinessTagMap } from '../../lib/types/s
 import { trackEvent, trackLeadAction } from '../../hooks/useAnalytics'
 import { useTracker } from '../components/analytics/Tracker'
 import { listingPath, cleanStreet, formatZip, cleanMapsUrl } from '@/lib/listing-url'
+import { rankBySearch, makeSearchDoc, extractZip, milesBetween, type SearchDoc } from '@/lib/fuzzy-search'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -35,42 +36,6 @@ const DEFAULT_SORT = 'rating'
 function coordsOf(listing: any): [number, number] | null {
   const m = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(listing.google_maps_url || '')
   return m ? [parseFloat(m[1]), parseFloat(m[2])] : null
-}
-
-function milesBetween(a: [number, number], b: [number, number]): number {
-  const R = 3958.8
-  const toRad = (d: number) => (d * Math.PI) / 180
-  const dLat = toRad(b[0] - a[0])
-  const dLng = toRad(b[1] - a[1])
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLng / 2) ** 2
-  return 2 * R * Math.asin(Math.sqrt(h))
-}
-
-// Small edit-distance check so "marrieta" still finds Marietta.
-function editDistance(a: string, b: string, max: number): number {
-  if (Math.abs(a.length - b.length) > max) return max + 1
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i)
-  for (let i = 1; i <= a.length; i++) {
-    const cur = [i]
-    let rowMin = i
-    for (let j = 1; j <= b.length; j++) {
-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
-      rowMin = Math.min(rowMin, cur[j])
-    }
-    if (rowMin > max) return max + 1
-    prev = cur
-  }
-  return prev[b.length]
-}
-
-function fuzzyTermMatch(term: string, words: string[]): boolean {
-  if (term.length < 4) return false
-  const max = term.length >= 7 ? 2 : 1
-  return words.some((w) => w.length >= 3 && editDistance(term, w, max) <= max)
-}
-
-function normalizeSearch(text: string) {
-  return text.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 }
 
 interface Props {
@@ -110,6 +75,9 @@ export default function DirectoryContent({ initialListings, photoSlugs = [] }: P
   const [userLoc, setUserLoc] = useState<[number, number] | null>(null)
   const [locStatus, setLocStatus] = useState<'' | 'finding' | 'denied'>('')
   const [searchNote, setSearchNote] = useState('')
+  // Center point of a zip typed in the search box, looked up on the server.
+  const [zipInfo, setZipInfo] = useState<{ zip: string; center: [number, number] | null } | null>(null)
+  const searchDocsRef = useRef<Map<number, SearchDoc>>(new Map())
   const [distances, setDistances] = useState<Map<number, number>>(new Map())
   const [loading] = useState(false)
 
@@ -186,9 +154,20 @@ export default function DirectoryContent({ initialListings, photoSlugs = [] }: P
   }, [])
 
   useEffect(() => {
+    const { zip } = extractZip(searchQuery)
+    if (!zip || zipInfo?.zip === zip) return
+    let cancelled = false
+    fetch(`/api/zip/?zip=${zip}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (!cancelled) setZipInfo({ zip, center: d?.center ?? null }) })
+      .catch(() => { if (!cancelled) setZipInfo({ zip, center: null }) })
+    return () => { cancelled = true }
+  }, [searchQuery, zipInfo])
+
+  useEffect(() => {
     filterAndSortListings()
   }, [
-    listings, searchQuery, categoryFilter, stateFilter, cityFilter, sortOption, userLoc,
+    listings, searchQuery, categoryFilter, stateFilter, cityFilter, sortOption, userLoc, zipInfo,
     selectedDishSlugs, selectedGrocerySlugs, selectedUniversalSlugs,
     dishTags, groceryTags, universalTags, dishTagsByBiz, groceryTagsByBiz, universalTagsByBiz,
   ])
@@ -309,53 +288,62 @@ export default function DirectoryContent({ initialListings, photoSlugs = [] }: P
   const filterAndSortListings = () => {
     let filtered = [...listings]
 
-    const query = normalizeSearch(searchQuery)
+    const { zip: zipQuery, rest: textQuery } = extractZip(searchQuery)
     let note = ''
     let center: [number, number] | null = userLoc
-    if (query) {
-      const zipQuery = /^\d{5}$/.test(query) ? query : null
-      if (zipQuery) {
-        // Zip search: listings in that zip, then everything within 25 miles of it.
+    let searchScores: Map<any, number> | null = null
+    if (zipQuery) {
+      // Zip search: everything within 25 miles of the zip's center, nearest first.
+      let zc: [number, number] | null = zipInfo?.zip === zipQuery ? zipInfo.center : null
+      if (!zc) {
+        // Zip not looked up yet (or unknown): use the listings in that zip or zip area.
         const inZip = filtered.filter((l) => formatZip(l.zip) === zipQuery)
         const anchors = (inZip.length ? inZip : filtered.filter((l) => formatZip(l.zip).slice(0, 3) === zipQuery.slice(0, 3)))
           .map(coordsOf).filter(Boolean) as [number, number][]
         if (anchors.length) {
-          center = [
+          zc = [
             anchors.reduce((s, c) => s + c[0], 0) / anchors.length,
             anchors.reduce((s, c) => s + c[1], 0) / anchors.length,
           ]
-          const zc = center
-          filtered = filtered.filter((l) => {
-            if (formatZip(l.zip) === zipQuery) return true
-            const c = coordsOf(l)
-            return c ? milesBetween(zc, c) <= 25 : false
-          })
-          note = `Filipino food in and around ${zipQuery}, nearest first`
-        } else {
-          filtered = filtered.filter((l) => formatZip(l.zip).slice(0, 3) === zipQuery.slice(0, 3))
-          note = filtered.length ? `Showing spots in the ${zipQuery.slice(0, 3)}xx zip area` : ''
         }
-      } else {
-        const terms = query.split(' ')
-        const textOf = (listing: any) => normalizeSearch([
-          listing.name, listing.city, listing.category_primary, listing.category_secondary,
-          listing.review_keywords, listing.state, formatZip(listing.zip), listing.address_street,
-        ].join(' '))
-        const exact = filtered.filter(listing => {
-          const text = textOf(listing)
-          return terms.every(term => text.includes(term))
+      }
+      if (zc) {
+        center = zc
+        const within = (miles: number) => filtered.filter((l) => {
+          if (formatZip(l.zip) === zipQuery) return true
+          const c = coordsOf(l)
+          return c ? milesBetween(zc!, c) <= miles : false
         })
-        if (exact.length > 0) {
-          filtered = exact
-        } else {
-          // Nothing exact: forgive small typos ("marrieta" → Marietta).
-          filtered = filtered.filter(listing => {
-            const text = textOf(listing)
-            const words = text.split(' ')
-            return terms.every(term => text.includes(term) || fuzzyTermMatch(term, words))
-          })
-          if (filtered.length) note = `No exact matches for "${searchQuery.trim()}". Showing close matches.`
+        let near = within(25)
+        let radius = 25
+        if (!near.length) { near = within(75); radius = 75 }
+        filtered = near
+        note = filtered.length
+          ? `Filipino food within ${radius} miles of ${zipQuery}, nearest first`
+          : `We don't have Filipino food listed near ${zipQuery} yet.`
+      } else {
+        filtered = filtered.filter((l) => formatZip(l.zip).slice(0, 3) === zipQuery.slice(0, 3))
+        note = filtered.length ? `Showing spots in the ${zipQuery.slice(0, 3)}xx zip area` : ''
+      }
+    }
+    if (textQuery) {
+      // Name search: punctuation and small typos are forgiven, closest match first.
+      const docs = searchDocsRef.current
+      const docOf = (l: any) => {
+        let d = docs.get(l.id)
+        if (!d) {
+          d = makeSearchDoc(l.name, [l.city, l.state, formatZip(l.zip), l.category_primary, l.category_secondary, l.address_street, l.review_keywords])
+          docs.set(l.id, d)
         }
+        return d
+      }
+      const ranked = rankBySearch(filtered, textQuery, docOf)
+      filtered = ranked.results
+      searchScores = ranked.scores
+      if (ranked.closeOnly) {
+        note = `No exact matches for "${textQuery}". Showing the closest matches.`
+      } else if (!filtered.length) {
+        note = zipQuery ? `Nothing called "${textQuery}" near ${zipQuery}.` : ''
       }
     }
 
@@ -451,6 +439,13 @@ export default function DirectoryContent({ initialListings, photoSlugs = [] }: P
     // filters are active with the default sort; otherwise the chosen sort.
     if (center) {
       filtered.sort((a, b) => (dist.get(a.id) ?? 1e9) - (dist.get(b.id) ?? 1e9))
+    } else if (searchScores && sortOption === DEFAULT_SORT) {
+      // Closest name match first, then the best rated among equally close ones.
+      const sc = searchScores
+      filtered.sort((a, b) =>
+        (sc.get(b) ?? 0) - (sc.get(a) ?? 0) ||
+        (b.google_rating || 0) - (a.google_rating || 0) ||
+        (b.google_reviews_count || 0) - (a.google_reviews_count || 0))
     } else if (hasActiveTagFilters && sortOption === DEFAULT_SORT) {
       filtered.sort((a, b) => getCommunityScore(b.id) - getCommunityScore(a.id))
     } else if (sortOption === 'rating') {
