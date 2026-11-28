@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { Suspense } from 'react'
 import DirectoryContent from './DirectoryContent'
 import { retryFetch } from '@/lib/retry-fetch'
+import { zipCenter } from '@/lib/zip-center'
 
 export const metadata = {
   title: 'Filipino Restaurant Directory | Filipino Food Near Me',
@@ -48,7 +49,10 @@ async function fetchAllListings() {
     from += batchSize
   }
 
-  return allData
+  // Listings whose map link has no coordinates get their zip's center, so zip
+  // and "Near me" searches still find them.
+  return allData.map((l) =>
+    /!3d-?\d/.test(l.google_maps_url || '') ? l : { ...l, zip_point: zipCenter(l.zip) })
 }
 
 async function fetchPhotoSlugs(): Promise<string[]> {

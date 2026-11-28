@@ -35,7 +35,9 @@ const DEFAULT_SORT = 'rating'
 // Coordinates are inside most Google Maps place links ("!3d34.14!4d-118.23").
 function coordsOf(listing: any): [number, number] | null {
   const m = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(listing.google_maps_url || '')
-  return m ? [parseFloat(m[1]), parseFloat(m[2])] : null
+  if (m) return [parseFloat(m[1]), parseFloat(m[2])]
+  // No map coordinates: the server adds the zip code's center instead.
+  return Array.isArray(listing.zip_point) ? listing.zip_point : null
 }
 
 interface Props {
