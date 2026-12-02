@@ -1,10 +1,10 @@
 'use client'
 
+import { adminLogin } from '@/lib/adminClient'
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 
-const ADMIN_PASSWORD = 'R@ikkonenProjpagkain2026'
 
 const CATEGORIES = [
   'Restaurant',
@@ -27,7 +27,7 @@ export default function EditListingPage() {
   const id = params.id as string
 
   const [password, setPassword] = useState('')
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(true)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -143,9 +143,9 @@ export default function EditListingPage() {
     }
   }
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (password === ADMIN_PASSWORD) {
+    if (await adminLogin(password)) {
       setIsAuthenticated(true)
     } else {
       alert('Incorrect password')

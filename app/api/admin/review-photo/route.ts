@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import * as brevo from '@getbrevo/brevo'
+import { isAdminRequest } from '@/lib/adminAuth'
 import { toSlug, stateHintFromSlug } from '@/lib/listing-slug'
 
-const ADMIN_PASSWORD = 'R@ikkonenProjpagkain2026'
 
 export async function POST(request: NextRequest) {
   const supabase = createClient(
@@ -11,11 +11,11 @@ export async function POST(request: NextRequest) {
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   )
 
-  const { password, photoId, action } = await request.json()
-
-  if (password !== ADMIN_PASSWORD) {
+  if (!(await isAdminRequest(request))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  const { photoId, action } = await request.json()
+
   if (!photoId || !['approve', 'reject'].includes(action)) {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
   }

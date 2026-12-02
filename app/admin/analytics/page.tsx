@@ -1,9 +1,9 @@
 'use client'
 
+import { adminLogin } from '@/lib/adminClient'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
-const ADMIN_PASSWORD = 'R@ikkonenProjpagkain2026'
 
 const DISH_NAMES = [
   'adobo', 'lechon', 'sinigang', 'kare-kare', 'pancit', 'lumpia',
@@ -478,7 +478,7 @@ const EVENT_BADGE_COLORS: Record<string, string> = {
 // ─── Main Dashboard ─────────────────────────────────────────────────────────────
 
 export default function AnalyticsDashboard() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(true)
   const [password, setPassword] = useState('')
 
   // Behavioral analytics (analytics_events)
@@ -504,9 +504,9 @@ export default function AnalyticsDashboard() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   )
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (password === ADMIN_PASSWORD) setIsAuthenticated(true)
+    if (await adminLogin(password)) setIsAuthenticated(true)
     else alert('Incorrect password')
   }
 
