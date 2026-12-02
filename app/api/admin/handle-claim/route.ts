@@ -24,6 +24,12 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: 'Claim not found' }, { status: 404 })
     }
 
+    // Claims from the new self-serve flow are approved with the Approve link in
+    // the review email, which also sets up the owner's dashboard.
+    if (claim.review_token || claim.verify_token) {
+      return NextResponse.json({ error: 'Use the Approve or Reject link in the claim email for this claim.' }, { status: 409 })
+    }
+
     const { error: updateError } = await supabase
       .from('listing_claims')
       .update({ status: action === 'approve' ? 'approved' : 'rejected' })

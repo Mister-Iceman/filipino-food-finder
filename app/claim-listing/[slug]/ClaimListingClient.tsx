@@ -16,6 +16,8 @@ export default function ClaimListingClient() {
   const [ownerRole, setOwnerRole] = useState('')
   const [ownerEmail, setOwnerEmail] = useState('')
   const [message, setMessage] = useState('')
+  const [phone, setPhone] = useState('')
+  const [previewLink, setPreviewLink] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
 
@@ -53,6 +55,7 @@ export default function ClaimListingClient() {
         owner_name: ownerName,
         owner_role: ownerRole,
         owner_email: ownerEmail,
+        claimant_phone: phone,
         message,
       }),
     })
@@ -60,6 +63,7 @@ export default function ClaimListingClient() {
     const data = await res.json()
 
     if (res.ok) {
+      if (data.previewLink) setPreviewLink(data.previewLink)
       setStatus('success')
     } else {
       setStatus('error')
@@ -72,13 +76,18 @@ export default function ClaimListingClient() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4">
         <div className="bg-white rounded-xl shadow-lg p-12 max-w-md w-full text-center">
           <div className="text-5xl mb-4">🇵🇭</div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-3">Salamat! Claim Submitted</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-3">Check your email</h1>
           <p className="text-gray-600 mb-2">
-            We received your claim for <strong>{listingName}</strong>.
+            We sent a confirm link to <strong>{ownerEmail}</strong> for <strong>{listingName}</strong>.
           </p>
           <p className="text-gray-500 text-sm mb-6">
-            Our team will review it within 2–3 business days. You&apos;ll get a confirmation email at <strong>{ownerEmail}</strong>.
+            Tap it to finish. If your email is on your business&apos;s own website domain, you&apos;re verified right away.
           </p>
+          {previewLink && (
+            <p className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-3 text-left text-sm text-amber-900">
+              <strong>Preview only:</strong> <a className="underline" href={previewLink}>open the confirm link</a> (normally emailed).
+            </p>
+          )}
           <Link href={`/listings/${slug}`} className="text-blue-600 hover:underline text-sm">
             ← Back to listing
           </Link>
@@ -116,12 +125,12 @@ export default function ClaimListingClient() {
 
           {/* What you get */}
           <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-8">
-            <p className="font-semibold text-purple-900 text-sm mb-2">What you get as a Community Member:</p>
+            <p className="font-semibold text-purple-900 text-sm mb-2">Free for owners. You get:</p>
             <ul className="text-sm text-purple-800 space-y-1">
-              <li>✅ &quot;Community Member&quot; badge on your listing</li>
-              <li>✅ Ability to request info updates via email</li>
-              <li>✅ Early access to future business features</li>
-              <li>✅ Listed in our verified business community</li>
+              <li>✅ &quot;Verified Owner&quot; badge on your listing</li>
+              <li>✅ Your own dashboard to add photos and confirm your dishes</li>
+              <li>✅ Instant approval when you use your business email</li>
+              <li>✅ Option to be Featured at the top of your city page</li>
             </ul>
           </div>
 
@@ -170,7 +179,20 @@ export default function ClaimListingClient() {
                 placeholder="you@yourbusiness.com"
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
               />
-              <p className="text-xs text-gray-500 mt-1">Preferably your business email. Personal email is also accepted.</p>
+              <p className="text-xs text-gray-500 mt-1">An email on your business&apos;s website domain is approved right away. Others are checked within 2 business days.</p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1">
+                Phone (optional)
+              </label>
+              <input
+                type="tel"
+                value={phone}
+                onChange={e => setPhone(e.target.value)}
+                placeholder="So we can reach you if we need to check"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+              />
             </div>
 
             <div>
@@ -197,13 +219,12 @@ export default function ClaimListingClient() {
               disabled={status === 'loading'}
               className="w-full bg-purple-700 hover:bg-purple-800 text-white font-bold py-3 px-6 rounded-lg transition-all disabled:opacity-60"
             >
-              {status === 'loading' ? 'Submitting...' : 'Submit Claim Request'}
+              {status === 'loading' ? 'Submitting...' : 'Claim for free'}
             </button>
 
             <p className="text-xs text-gray-400 text-center">
               By submitting, you confirm you are an authorized representative of this business.
-              Claiming only verifies contact access — not legal business status.
-              Claims are reviewed within 2–3 business days.
+              Claiming is free and only verifies contact access, not legal business status.
             </p>
           </form>
         </div>

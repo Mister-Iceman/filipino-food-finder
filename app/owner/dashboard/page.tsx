@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import type { OwnerDashboardData, TagStatus } from '@/lib/types/owner'
+import FeaturedCard from '@/app/components/owner/FeaturedCard'
 
 interface DishTag {
   id: number
@@ -409,6 +410,8 @@ export default function OwnerDashboardPage() {
             {listing.address_street}, {listing.city}, {listing.state} {listing.zip}
           </p>
         </div>
+
+        {token && <FeaturedCard token={token} city={listing.city} />}
 
         {/* Section 1: Business Info Summary */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">

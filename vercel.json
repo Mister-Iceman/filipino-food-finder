@@ -2,9 +2,20 @@
   "redirects": [
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "www.filipinofoodnearme.org" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.filipinofoodnearme.org"
+        }
+      ],
       "destination": "https://filipinofoodnearme.org/$1",
       "permanent": true
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/featured-sync",
+      "schedule": "15 * * * *"
     }
   ]
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
+import { activateFromSession, FEATURED_KIND } from '@/lib/featured'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -78,6 +79,12 @@ export async function POST(request: NextRequest) {
         // confirmed by FilipinoEventsNearMe.org itself. Skip them here so the
         // buyer doesn't get FFNM's "we received your ad submission" email.
         if (session.metadata?.kind === 'fenm_event_boost') break
+        // FFNM Featured listings: record the payment (the success page does the
+        // same; whichever runs first wins) and skip the ad-submission email.
+        if (session.metadata?.kind === FEATURED_KIND) {
+          await activateFromSession(supabase, session)
+          break
+        }
         await supabase
           .from('ad_submissions')
           .update({ stripe_payment_status: 'paid' })

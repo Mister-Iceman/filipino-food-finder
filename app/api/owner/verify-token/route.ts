@@ -123,11 +123,12 @@ export async function POST(request: NextRequest) {
   // ── Fall back to business_owners (legacy flow) ──────────────────────────
   const { data: owner, error: ownerError } = await supabase
     .from('business_owners')
-    .select('listing_id, owner_email, owner_name, is_primary, claimed_at')
+    .select('listing_id, owner_email, owner_name, is_primary, claimed_at, is_test')
     .eq('dashboard_token', token)
     .single()
 
-  if (ownerError || !owner) {
+  // Owners made on a preview deployment never get into the live site.
+  if (ownerError || !owner || (owner.is_test && process.env.VERCEL_ENV === 'production')) {
     return NextResponse.json(
       { error: 'Invalid or expired access link. Please use the link from your approval email.' },
       { status: 401 }
