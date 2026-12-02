@@ -74,6 +74,10 @@ export async function POST(request: NextRequest) {
     switch (event.type) {
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session
+        // FENM event boosts share this Stripe account but are recorded and
+        // confirmed by FilipinoEventsNearMe.org itself. Skip them here so the
+        // buyer doesn't get FFNM's "we received your ad submission" email.
+        if (session.metadata?.kind === 'fenm_event_boost') break
         await supabase
           .from('ad_submissions')
           .update({ stripe_payment_status: 'paid' })
