@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
     if (session.metadata?.kind !== FEATURED_KIND) return to('unknown')
     const db = serviceDb()
     const res = await activateFromSession(db, session)
-    const test = session.livemode ? {} : { test: '1' }
+    const test: Record<string, string> = session.livemode ? {} : { test: '1' }
     if (res.state === 'active' || res.state === 'already') {
       const { data: listing } = await db.from('listings').select('slug, city, state').eq('id', res.listingId).maybeSingle()
       const path = listing ? listingPath(listing) : ''
