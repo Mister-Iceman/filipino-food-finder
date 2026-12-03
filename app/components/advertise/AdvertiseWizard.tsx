@@ -70,6 +70,70 @@ function StepIndicator({ step }: { step: number }) {
   )
 }
 
+// One site's packages in its own colored panel, so the food and events
+// packages read as two separate choices when an advertiser picks both.
+const SITE_PANEL = {
+  ffnm: {
+    icon: '🍽️',
+    name: 'FilipinoFoodNearMe.org',
+    kind: 'Food business listings',
+    blurb: 'For restaurants, bakeries, groceries and other Filipino food spots. Billed monthly.',
+    color: '#62438D',
+    tint: '#F5F1FB',
+    border: '#D9CCEE',
+  },
+  fenm: {
+    icon: '📅',
+    name: 'FilipinoEventsNearMe.org',
+    kind: 'Event promotion',
+    blurb: 'For festivals, fiestas, concerts and community events. Paid once per event.',
+    color: '#085041',
+    tint: '#EEF8F4',
+    border: '#BFE3D5',
+  },
+} as const
+
+function SitePackagesPanel({
+  site,
+  step,
+  chosen,
+  children,
+}: {
+  site: 'ffnm' | 'fenm'
+  step?: number
+  chosen?: string
+  children: React.ReactNode
+}) {
+  const s = SITE_PANEL[site]
+  return (
+    <section
+      aria-label={`${s.name} packages`}
+      className="rounded-2xl overflow-hidden border-2"
+      style={{ borderColor: s.border, background: s.tint }}
+    >
+      <div className="px-5 py-4 text-white" style={{ background: s.color }}>
+        {step && (
+          <p className="text-[11px] font-bold uppercase tracking-widest text-white/75 mb-1">
+            Step {step} of 2 · pick one
+          </p>
+        )}
+        <p className="flex items-center gap-2 text-lg font-extrabold leading-tight">
+          <span className="text-2xl" aria-hidden="true">{s.icon}</span>
+          {s.name}
+        </p>
+        <p className="text-sm font-semibold text-white/90 mt-1">{s.kind}</p>
+        <p className="text-xs text-white/80 mt-0.5">{s.blurb}</p>
+        {chosen && (
+          <p className="mt-2 inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-white" style={{ color: s.color }}>
+            ✓ {chosen} selected
+          </p>
+        )}
+      </div>
+      <div className="p-4 space-y-4">{children}</div>
+    </section>
+  )
+}
+
 function PackageCard({
   pkg,
   selected,
@@ -1107,47 +1171,41 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
               <h2 className="text-2xl font-bold text-gray-900 mb-2">Select your package</h2>
               <p className="text-gray-500 mb-6">All prices are Founding Advertiser rates — 30% off standard</p>
 
-              <div className={site === 'both' ? 'grid md:grid-cols-2 gap-6' : ''}>
+              <div className={site === 'both' ? 'grid md:grid-cols-2 gap-6 items-start' : ''}>
                 {(site === 'ffnm' || site === 'both') && (
-                  <div>
-                    {site === 'both' && (
-                      <p className="font-bold text-sm mb-3" style={{ color: '#62438D' }}>
-                        🍽️ FilipinoFoodNearMe.org
-                      </p>
-                    )}
-                    <div className="space-y-4">
-                      {PACKAGES.ffnm.map((pkg) => (
-                        <PackageCard
-                          key={pkg.val}
-                          pkg={pkg}
-                          selected={selectedFfnm?.val === pkg.val}
-                          color="violet"
-                          onClick={() => setSelectedFfnm(pkg)}
-                        />
-                      ))}
-                    </div>
-                  </div>
+                  <SitePackagesPanel
+                    site="ffnm"
+                    step={site === 'both' ? 1 : undefined}
+                    chosen={selectedFfnm?.name}
+                  >
+                    {PACKAGES.ffnm.map((pkg) => (
+                      <PackageCard
+                        key={pkg.val}
+                        pkg={pkg}
+                        selected={selectedFfnm?.val === pkg.val}
+                        color="violet"
+                        onClick={() => setSelectedFfnm(pkg)}
+                      />
+                    ))}
+                  </SitePackagesPanel>
                 )}
 
                 {(site === 'fenm' || site === 'both') && (
-                  <div>
-                    {site === 'both' && (
-                      <p className="font-bold text-sm mb-3" style={{ color: '#085041' }}>
-                        📅 FilipinoEventsNearMe.org
-                      </p>
-                    )}
-                    <div className="space-y-4">
-                      {PACKAGES.fenm.map((pkg) => (
-                        <PackageCard
-                          key={pkg.val}
-                          pkg={pkg}
-                          selected={selectedFenm?.val === pkg.val}
-                          color="teal"
-                          onClick={() => setSelectedFenm(pkg)}
-                        />
-                      ))}
-                    </div>
-                  </div>
+                  <SitePackagesPanel
+                    site="fenm"
+                    step={site === 'both' ? 2 : undefined}
+                    chosen={selectedFenm?.name}
+                  >
+                    {PACKAGES.fenm.map((pkg) => (
+                      <PackageCard
+                        key={pkg.val}
+                        pkg={pkg}
+                        selected={selectedFenm?.val === pkg.val}
+                        color="teal"
+                        onClick={() => setSelectedFenm(pkg)}
+                      />
+                    ))}
+                  </SitePackagesPanel>
                 )}
               </div>
 
