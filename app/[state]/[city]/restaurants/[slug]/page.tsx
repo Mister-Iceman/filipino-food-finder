@@ -16,6 +16,7 @@ import LeadLink from '@/app/components/LeadLink'
 import ListingDetailTracker from '@/app/components/analytics/ListingDetailTracker'
 import { retryFetch } from '@/lib/retry-fetch'
 import { getFeaturedListingIds } from '@/lib/featured'
+import FeaturedPhotos from '@/app/components/FeaturedPhotos'
 
 export const revalidate = 3600
 
@@ -263,7 +264,8 @@ export default async function ListingPage({ params }: { params: Params }) {
         <div className="grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
             <div className="bg-white rounded-xl shadow-lg p-8">
-              {isFeatured && (
+              <FeaturedPhotos photos={photos} name={listing.name} featured={isFeatured} />
+              {isFeatured && photos.length === 0 && (
                 <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-full mb-2">⭐ Featured</span>
               )}
               <h1 className="text-4xl font-bold text-gray-900 mb-2">{listing.name}</h1>
@@ -364,8 +366,8 @@ export default async function ListingPage({ params }: { params: Params }) {
                   <ClaimForm listingId={listing.id} listingName={listing.name} />
                 )}
 
-              {/* Photos gallery */}
-              {photos.length > 0 && (
+              {/* Photos gallery (Featured listings show these in the photo hero instead) */}
+              {photos.length > 0 && !isFeatured && (
                 <div className="mb-8">
                   <h2 className="text-lg font-bold text-gray-900 mb-3">Photos</h2>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
