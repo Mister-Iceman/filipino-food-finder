@@ -77,7 +77,7 @@ export default async function GuidesPage() {
           
           <div className="grid md:grid-cols-1 gap-8 max-w-4xl mx-auto">
             <Link
-              href="/guides/filipino-christmas/"
+              href="/pasko/"
               className="group bg-gradient-to-br from-red-50 to-green-50 border-2 border-red-400 rounded-2xl overflow-hidden hover:shadow-2xl transition-all duration-300"
             >
               <div className="p-8">
@@ -85,11 +85,11 @@ export default async function GuidesPage() {
                   🎄 HOLIDAY GUIDE
                 </div>
                 <h3 className="text-3xl font-bold text-gray-900 mb-4 group-hover:text-red-700 transition-colors">
-                  Filipino Christmas Guide: Simbang Gabi, Noche Buena &amp; Parol Events
+                  Pasko: The Filipino Christmas Food Guide
                 </h3>
                 <p className="text-gray-700 leading-relaxed">
-                  Simbang Gabi masses, parol lantern events, and where to get lechon, bibingka and party
-                  trays for Noche Buena. Updated daily.
+                  The Noche Buena table, bibingka and puto bumbong after Simbang Gabi, Media Noche, and
+                  where to get lechon, bakery treats and party trays near you. Updated daily.
                 </p>
               </div>
             </Link>

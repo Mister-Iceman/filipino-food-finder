@@ -98,6 +98,9 @@ const nextConfig: NextConfig = {
 
 
       // WordPress taxonomy wildcards → homepage
+      // The Christmas guide became the Pasko hub (Dec 2026).
+      { source: '/guides/filipino-christmas',  destination: '/pasko/', permanent: true },
+      { source: '/guides/filipino-christmas/', destination: '/pasko/', permanent: true },
       { source: '/category/:path*',    destination: '/', permanent: true },
       { source: '/tag/:path*',         destination: '/', permanent: true },
       { source: '/location/:path*',    destination: '/', permanent: true },

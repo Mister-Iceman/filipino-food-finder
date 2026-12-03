@@ -151,7 +151,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Browse pages
   const browseUrls = [
     'restaurants', 'bakeries', 'food-trucks', 'grocery-stores', 'quick-bites',
-    'dishes', 'states', 'guides', 'guides/most-memorable-filipino-food-cities-2026', 'guides/filipino-christmas',
+    'dishes', 'states', 'guides', 'guides/most-memorable-filipino-food-cities-2026', 'pasko', 'pasko/noche-buena-table', 'pasko/bibingka-puto-bumbong-simbang-gabi', 'pasko/media-noche-new-years-eve',
   ].map(path => ({
     url: `${baseUrl}/${path}/`,
     lastModified: new Date(),
