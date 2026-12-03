@@ -8,6 +8,7 @@ import FeaturedArticles from './components/FeaturedArticles'
 import LatestNews from './components/LatestNews'
 import HeroImageCarousel from './components/HeroImageCarousel'
 import FeaturedSlot from './components/FeaturedSlot'
+import { PaskoHomeBanner } from './components/pasko/PaskoPromo'
 import { getNetworkStats, latestSaneDate } from '../lib/site-stats'
 import { retryFetch } from '@/lib/retry-fetch'
 
@@ -83,6 +84,8 @@ export default async function HomePage() {
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
       <WebsiteStructuredData />
       
+      <PaskoHomeBanner />
+
       <header role="banner">
         <section data-section="hero" className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-red-600 to-yellow-500 text-white">
           <HeroImageCarousel />

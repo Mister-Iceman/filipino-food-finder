@@ -2,12 +2,17 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
+import { PaskoNavButton, PaskoRibbon, christmasSeasonRunning } from './pasko/PaskoPromo'
 import SocialLinks from './SocialLinks'
 import { trackEvent } from '../../hooks/useAnalytics'
 
 export default function Navigation() {
   const router = useRouter()
+  const pathname = usePathname() || '/'
+  const showPasko = christmasSeasonRunning()
+  // The home page has its own big Pasko banner, and /pasko is the page itself.
+  const showPaskoRibbon = showPasko && pathname !== '/' && !pathname.startsWith('/pasko')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [searchValue, setSearchValue] = useState('')
@@ -39,6 +44,11 @@ export default function Navigation() {
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center gap-4">
             <ul className="flex space-x-4 list-none">
+              {showPasko && (
+                <li className="hidden lg:list-item">
+                  <PaskoNavButton />
+                </li>
+              )}
               <li>
                 <Link href="/" className="text-gray-700 hover:text-red-600 font-medium transition-colors">
                   Home
@@ -155,6 +165,9 @@ export default function Navigation() {
           </div>
         </div>
 
+      </div>
+      {showPaskoRibbon && <PaskoRibbon className="lg:hidden" />}
+      <div className="max-w-7xl mx-auto px-4">
         {/* Mobile Search Bar */}
         {mobileSearchOpen && (
           <div className="md:hidden pb-3">
