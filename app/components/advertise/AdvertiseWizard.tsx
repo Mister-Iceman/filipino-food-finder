@@ -390,7 +390,7 @@ function WhyAdvertise({ stats }: { stats: NetworkStats }) {
             stats: [
               { icon: '📅', number: fenmCounts.events,     label: 'Upcoming events' },
               { icon: '📍', number: fenmCounts.cities,     label: 'Cities covered' },
-              { icon: '🗺️', number: fenmCounts.states,     label: 'States covered' },
+              { icon: '🗺️', number: fenmCounts.states,     label: 'States & provinces' },
               { icon: '🎭', number: fenmCounts.categories, label: 'Event categories' },
             ],
           },
