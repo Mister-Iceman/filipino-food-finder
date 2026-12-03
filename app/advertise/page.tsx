@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import AdvertiseWizard from '../components/advertise/AdvertiseWizard'
 import { getNetworkStats } from '../../lib/site-stats'
 
-export const revalidate = 86400
+export const revalidate = 3600 // hourly, so network figures stay current
 
 export const metadata: Metadata = {
   title: 'Advertise With Us — FilipinoFoodNearMe.org',

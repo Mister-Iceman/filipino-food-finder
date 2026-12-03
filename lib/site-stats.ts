@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache'
 import { createClient } from '@supabase/supabase-js'
 import { retryFetch } from '@/lib/retry-fetch'
 
@@ -54,14 +55,16 @@ async function fetchAll<T>(
     let q = supabase.from(table).select(columns).range(from, from + PAGE - 1)
     if (filter) q = filter(q)
     const { data, error } = await q
-    if (error || !data) break
+    // Fail loudly rather than cache a short count: a failed refresh keeps the
+    // last good numbers on the page instead of showing zeros for an hour.
+    if (error || !data) throw new Error(`stats read failed on ${table}: ${error?.message ?? 'no data'}`)
     rows.push(...(data as T[]))
     if (data.length < PAGE) break
   }
   return rows
 }
 
-export async function getNetworkStats(): Promise<NetworkStats> {
+async function computeNetworkStats(): Promise<NetworkStats> {
   const today = new Date().toISOString().split('T')[0]
   const maxDate = latestSaneDate()
 
@@ -99,3 +102,12 @@ export async function getNetworkStats(): Promise<NetworkStats> {
     },
   }
 }
+
+// Computed at most once an hour per site and shared by the home page and the
+// Advertise page, so both always show the same figures. About 3 small reads
+// per refresh (2 pages of listings, 1 of events), so about 72 a day per site,
+// however many people visit.
+export const getNetworkStats = unstable_cache(computeNetworkStats, ['network-stats-v1'], {
+  revalidate: 3600,
+  tags: ['network-stats'],
+})
