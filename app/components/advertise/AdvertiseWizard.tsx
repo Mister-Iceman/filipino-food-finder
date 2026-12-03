@@ -1110,7 +1110,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
           style={{ background: 'linear-gradient(135deg,#633806,#D1880D)' }}
         >
           <p className="font-semibold text-sm" style={{ color: '#FEF3C7' }}>
-            🏅 Founding Advertiser Pricing — 30% off, locked in for life as long as your subscription stays active. Available for early supporters only.
+            🏅 Founding Advertiser Pricing — 30% off, locked in for life as long as your subscription stays active. Offer ends March 31, 2027.
           </p>
         </div>
 
