@@ -359,7 +359,7 @@ function WhyAdvertise({ stats }: { stats: NetworkStats }) {
       <div className="text-center mb-6">
         <span
           className="inline-block text-xs font-bold px-3 py-1 rounded-full mb-3"
-          style={{ background: '#FEF3C7', color: '#D1880D' }}
+          style={{ background: '#FCD116', color: '#0B1D4D' }}
         >
           Why advertise with us
         </span>
@@ -372,47 +372,71 @@ function WhyAdvertise({ stats }: { stats: NetworkStats }) {
         </p>
       </div>
 
-      {/* FFNM stats */}
-      <div className="flex items-center gap-2 mb-2">
-        <span className="text-xs font-bold text-gray-400 uppercase tracking-wider whitespace-nowrap">FilipinoFoodNearMe.org</span>
-        <div className="flex-1 h-px bg-gray-200" />
-      </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-        {FFNM_STATS.map((s) => (
-          <div
-            key={s.label}
-            className="bg-white border border-gray-200 rounded-xl p-4 text-center"
-          >
-            <div className="text-2xl mb-1">{s.icon}</div>
-            <div className="text-2xl font-semibold mb-0.5" style={{ color: '#CE1126' }}>
-              {s.number}
-            </div>
-            <div className="text-xs text-gray-500 leading-tight">{s.label}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* FENM stats */}
-      <div className="flex items-center gap-2 mb-2">
-        <span className="text-xs font-bold text-gray-400 uppercase tracking-wider whitespace-nowrap">FilipinoEventsNearMe.org</span>
-        <div className="flex-1 h-px bg-gray-200" />
-      </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+      {/* The two sites, in flag colors: food red, events blue */}
+      <div className="grid md:grid-cols-2 gap-4 mb-5">
         {[
-          { icon: '📅', number: fenmCounts.events,     label: 'Upcoming events' },
-          { icon: '📍', number: fenmCounts.cities,     label: 'Cities covered' },
-          { icon: '🗺️', number: fenmCounts.states,     label: 'States covered' },
-          { icon: '🎭', number: fenmCounts.categories, label: 'Event categories' },
-        ].map((s) => (
+          {
+            site: 'FilipinoFoodNearMe.org',
+            tag: 'You are here',
+            blurb: 'Filipino restaurants, bakeries & grocery stores',
+            bg: 'linear-gradient(140deg,#CE1126 0%,#7A0A17 100%)',
+            stats: FFNM_STATS,
+          },
+          {
+            site: 'FilipinoEventsNearMe.org',
+            tag: null,
+            blurb: 'Filipino events & festivals nationwide',
+            bg: 'linear-gradient(140deg,#0038A8 0%,#0B1D4D 100%)',
+            stats: [
+              { icon: '📅', number: fenmCounts.events,     label: 'Upcoming events' },
+              { icon: '📍', number: fenmCounts.cities,     label: 'Cities covered' },
+              { icon: '🗺️', number: fenmCounts.states,     label: 'States covered' },
+              { icon: '🎭', number: fenmCounts.categories, label: 'Event categories' },
+            ],
+          },
+        ].map((panel) => (
           <div
-            key={s.label}
-            className="bg-white border border-gray-200 rounded-xl p-4 text-center"
+            key={panel.site}
+            className="relative overflow-hidden rounded-2xl p-5 text-white shadow-lg"
+            style={{ background: panel.bg }}
           >
-            <div className="text-2xl mb-1">{s.icon}</div>
-            <div className="text-2xl font-semibold mb-0.5" style={{ color: '#0038A8' }}>
-              {s.number}
+            <svg
+              viewBox="-50 -50 100 100"
+              className="pointer-events-none absolute -right-8 -top-8 h-36 w-36"
+              style={{ color: '#FCD116', opacity: 0.15 }}
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <circle r="17" />
+              {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+                <polygon key={deg} points="0,-46 5,-22 -5,-22" transform={`rotate(${deg})`} />
+              ))}
+            </svg>
+            <div className="relative flex items-start gap-2 mb-4">
+              <div>
+                <p className="font-extrabold leading-tight">{panel.site}</p>
+                <p className="text-xs text-white/75">{panel.blurb}</p>
+              </div>
+              {panel.tag ? (
+                <span
+                  className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap"
+                  style={{ background: '#FCD116', color: '#0B1D4D' }}
+                >
+                  {panel.tag}
+                </span>
+              ) : null}
             </div>
-            <div className="text-xs text-gray-500 leading-tight">{s.label}</div>
+            <div className="relative grid grid-cols-2 gap-2.5">
+              {panel.stats.map((s) => (
+                <div key={s.label} className="rounded-xl bg-white/10 ring-1 ring-white/15 p-3 text-center">
+                  <div className="text-xl mb-0.5">{s.icon}</div>
+                  <div className="text-2xl font-extrabold" style={{ color: '#FCD116' }}>
+                    {s.number}
+                  </div>
+                  <div className="text-[11px] text-white/80 leading-tight">{s.label}</div>
+                </div>
+              ))}
+            </div>
           </div>
         ))}
       </div>
