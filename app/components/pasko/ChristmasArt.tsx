@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 // Hand-drawn Filipino Christmas graphics for the Pasko page. Every shape here
 // is our own SVG, so there are no image rights to clear and nothing to load.
 
@@ -149,7 +151,7 @@ export function Belen({ className }: { className?: string }) {
 
 type FoodProps = { className?: string }
 
-function Plate({ children }: { children: React.ReactNode }) {
+function Plate({ children }: { children: ReactNode }) {
   return (
     <>
       <ellipse cx="60" cy="72" rx="52" ry="16" fill="#000" opacity="0.08" />
