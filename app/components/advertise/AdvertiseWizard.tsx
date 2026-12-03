@@ -77,7 +77,7 @@ const SITE_PANEL = {
     icon: '🍽️',
     name: 'FilipinoFoodNearMe.org',
     kind: 'Food business listings',
-    blurb: 'For restaurants, bakeries, groceries and other Filipino food spots. Billed monthly.',
+    blurb: 'For restaurants, bakeries, groceries and other Filipino food spots. Monthly plans, plus one-time article sponsorships.',
     color: '#62438D',
     tint: '#F5F1FB',
     border: '#D9CCEE',
@@ -173,12 +173,14 @@ function PackageCard({
           ${pkg.foundingPrice}
         </span>
         <span className="text-sm text-gray-500">{pkg.cadence}</span>
-        <span
-          className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full"
-          style={{ background: '#FEF3C7', color: '#D1880D' }}
-        >
-          Save ${pkg.savings}
-        </span>
+        {Number(pkg.savings) > 0 && (
+          <span
+            className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full"
+            style={{ background: '#FEF3C7', color: '#D1880D' }}
+          >
+            Save ${pkg.savings}
+          </span>
+        )}
       </div>
 
       <ul className="space-y-1 mb-4">
