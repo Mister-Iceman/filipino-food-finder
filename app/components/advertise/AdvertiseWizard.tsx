@@ -63,10 +63,74 @@ function StepIndicator({ step }: { step: number }) {
       <div className="w-full bg-gray-200 rounded-full h-2">
         <div
           className="h-2 rounded-full transition-all duration-300"
-          style={{ width: `${(step / 5) * 100}%`, background: '#62438D' }}
+          style={{ width: `${(step / 5) * 100}%`, background: '#CE1126' }}
         />
       </div>
     </div>
+  )
+}
+
+// One site's packages in its own colored panel, so the food and events
+// packages read as two separate choices when an advertiser picks both.
+const SITE_PANEL = {
+  ffnm: {
+    icon: '🍽️',
+    name: 'FilipinoFoodNearMe.org',
+    kind: 'Food business listings',
+    blurb: 'For restaurants, bakeries, groceries and other Filipino food spots. Monthly plans, plus one-time article sponsorships.',
+    color: '#CE1126',
+    tint: '#FFF1F2',
+    border: '#F5C2C8',
+  },
+  fenm: {
+    icon: '📅',
+    name: 'FilipinoEventsNearMe.org',
+    kind: 'Event promotion',
+    blurb: 'For festivals, fiestas, concerts and community events. Paid once per event.',
+    color: '#0038A8',
+    tint: '#EEF3FC',
+    border: '#C7D6F2',
+  },
+} as const
+
+function SitePackagesPanel({
+  site,
+  step,
+  chosen,
+  children,
+}: {
+  site: 'ffnm' | 'fenm'
+  step?: number
+  chosen?: string
+  children: React.ReactNode
+}) {
+  const s = SITE_PANEL[site]
+  return (
+    <section
+      aria-label={`${s.name} packages`}
+      className="rounded-2xl overflow-hidden border-2"
+      style={{ borderColor: s.border, background: s.tint }}
+    >
+      <div className="px-5 py-4 text-white" style={{ background: s.color }}>
+        {step && (
+          <p className="text-[11px] font-bold uppercase tracking-widest text-white/75 mb-1">
+            Step {step} of 2 · pick one
+          </p>
+        )}
+        <p className="flex items-center gap-2 text-lg font-extrabold leading-tight">
+          <span className="text-2xl" aria-hidden="true">{s.icon}</span>
+          {s.name}
+        </p>
+        <p className="text-sm font-semibold text-white/90 mt-1">{s.kind}</p>
+        <p className="text-xs text-white/80 mt-0.5">{s.blurb}</p>
+        {chosen && (
+          <p className="mt-2 inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-white" style={{ color: s.color }}>
+            ✓ {chosen} selected
+          </p>
+        )}
+      </div>
+      <div className="p-4 space-y-4">{children}</div>
+    </section>
   )
 }
 
@@ -81,8 +145,8 @@ function PackageCard({
   color: 'violet' | 'teal'
   onClick: () => void
 }) {
-  const borderColor = color === 'violet' ? '#62438D' : '#085041'
-  const priceColor = color === 'violet' ? '#62438D' : '#085041'
+  const borderColor = color === 'violet' ? '#CE1126' : '#0038A8'
+  const priceColor = color === 'violet' ? '#CE1126' : '#0038A8'
 
   return (
     <div
@@ -109,12 +173,14 @@ function PackageCard({
           ${pkg.foundingPrice}
         </span>
         <span className="text-sm text-gray-500">{pkg.cadence}</span>
-        <span
-          className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full"
-          style={{ background: '#FEF3C7', color: '#D1880D' }}
-        >
-          Save ${pkg.savings}
-        </span>
+        {Number(pkg.savings) > 0 && (
+          <span
+            className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full"
+            style={{ background: '#FEF3C7', color: '#D1880D' }}
+          >
+            Save ${pkg.savings}
+          </span>
+        )}
       </div>
 
       <ul className="space-y-1 mb-4">
@@ -220,7 +286,7 @@ function ImageUploadSlot({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="w-full border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:border-purple-400 hover:bg-purple-50 transition-all"
+          className="w-full border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:border-red-400 hover:bg-red-50 transition-all"
           disabled={uploading}
         >
           {uploading ? (
@@ -318,7 +384,7 @@ function WhyAdvertise({ stats }: { stats: NetworkStats }) {
             className="bg-white border border-gray-200 rounded-xl p-4 text-center"
           >
             <div className="text-2xl mb-1">{s.icon}</div>
-            <div className="text-2xl font-semibold mb-0.5" style={{ color: '#62438D' }}>
+            <div className="text-2xl font-semibold mb-0.5" style={{ color: '#CE1126' }}>
               {s.number}
             </div>
             <div className="text-xs text-gray-500 leading-tight">{s.label}</div>
@@ -357,7 +423,7 @@ function WhyAdvertise({ stats }: { stats: NetworkStats }) {
           <div
             key={v.title}
             className="bg-white border border-gray-200 rounded-xl p-5"
-            style={{ borderLeft: '3px solid #62438D' }}
+            style={{ borderLeft: '3px solid #CE1126' }}
           >
             <p className="font-bold text-gray-900 mb-2">
               {v.icon} {v.title}
@@ -403,8 +469,8 @@ function SampleCard({ name, accent }: { name: string; accent: string }) {
 function MockupTopbar({ site }: { site: 'ffnm' | 'fenm' }) {
   const bg =
     site === 'ffnm'
-      ? 'linear-gradient(135deg,#62438D,#92345A,#BF2F26)'
-      : 'linear-gradient(135deg,#085041,#1D9E75)'
+      ? 'linear-gradient(135deg,#CE1126,#A50E1F,#7A0A17)'
+      : 'linear-gradient(135deg,#0038A8,#2B6CD9)'
   return (
     <div className="flex items-center gap-1 px-2 py-1.5" style={{ background: bg }}>
       <div className="flex gap-0.5 mr-1">
@@ -429,8 +495,8 @@ function MockupHero({
   if (page === 'home') {
     const bg =
       site === 'ffnm'
-        ? 'linear-gradient(135deg,#62438D,#BF2F26)'
-        : 'linear-gradient(135deg,#085041,#1D9E75)'
+        ? 'linear-gradient(135deg,#CE1126,#7A0A17)'
+        : 'linear-gradient(135deg,#0038A8,#2B6CD9)'
     return (
       <div className="px-2 py-3 flex items-center justify-center" style={{ background: bg }}>
         <span className="text-[9px] font-bold text-white text-center">
@@ -439,8 +505,8 @@ function MockupHero({
       </div>
     )
   }
-  const bgColor = site === 'ffnm' ? '#F3EEFF' : '#ECFDF5'
-  const color = site === 'ffnm' ? '#62438D' : '#085041'
+  const bgColor = site === 'ffnm' ? '#FDECEE' : '#EAF0FB'
+  const color = site === 'ffnm' ? '#CE1126' : '#0038A8'
   return (
     <div className="px-2 py-2" style={{ background: bgColor }}>
       <div className="text-[9px] font-bold" style={{ color }}>
@@ -460,7 +526,7 @@ function MockupBody({
   page: 'home' | 'city'
   isMobile: boolean
 }) {
-  const accent = site === 'ffnm' ? '#62438D' : '#085041'
+  const accent = site === 'ffnm' ? '#CE1126' : '#0038A8'
   const adLabel = site === 'ffnm' ? 'Your ad here' : 'Your event here'
   const stripLabel =
     page === 'home'
@@ -556,7 +622,7 @@ function MockupKBArticle() {
   return (
     <div className="rounded-xl border-2 border-gray-200 overflow-hidden shadow-sm">
       {/* Browser chrome */}
-      <div className="flex items-center gap-1 px-2 py-1.5" style={{ background: 'linear-gradient(135deg,#62438D,#92345A)' }}>
+      <div className="flex items-center gap-1 px-2 py-1.5" style={{ background: 'linear-gradient(135deg,#CE1126,#A50E1F)' }}>
         <div className="flex gap-0.5 mr-1">
           <div className="w-1.5 h-1.5 rounded-full bg-white/30" />
           <div className="w-1.5 h-1.5 rounded-full bg-white/30" />
@@ -566,8 +632,8 @@ function MockupKBArticle() {
       </div>
 
       {/* Article hero */}
-      <div className="px-3 py-2" style={{ background: '#F9F5FF' }}>
-        <div className="text-[8px] font-bold uppercase tracking-wide mb-1" style={{ color: '#62438D' }}>
+      <div className="px-3 py-2" style={{ background: '#FFF5F6' }}>
+        <div className="text-[8px] font-bold uppercase tracking-wide mb-1" style={{ color: '#CE1126' }}>
           Cultural Knowledge Base
         </div>
         <div className="text-[10px] font-bold text-gray-900 leading-tight mb-1">
@@ -613,7 +679,7 @@ function MockupKBArticle() {
               <div className="h-1 bg-gray-200 rounded w-3/4" />
               <div
                 className="text-[5px] font-bold text-white text-center rounded px-1 py-0.5 mt-0.5"
-                style={{ background: '#62438D' }}
+                style={{ background: '#CE1126' }}
               >
                 View Listing
               </div>
@@ -627,7 +693,7 @@ function MockupKBArticle() {
                 <div className="h-3 bg-gray-100 rounded w-full mt-0.5" />
                 <div
                   className="text-[5px] font-bold text-white text-center rounded px-1 py-0.5"
-                  style={{ background: '#62438D' }}
+                  style={{ background: '#CE1126' }}
                 >
                   View Listing
                 </div>
@@ -675,7 +741,7 @@ function PlacementPreviews() {
         onClick={toggle}
         className="w-full flex items-center justify-between px-5 py-4 text-left transition-all"
         style={{
-          background: 'linear-gradient(135deg,#62438D,#92345A)',
+          background: 'linear-gradient(135deg,#CE1126,#A50E1F)',
           borderRadius: open ? '12px 12px 0 0' : '12px',
           filter: 'brightness(1)',
         }}
@@ -688,7 +754,7 @@ function PlacementPreviews() {
         {open ? (
           <span
             className="text-xs font-bold px-3 py-1 rounded-full shrink-0 ml-3"
-            style={{ background: '#62438D', color: '#fff', border: '1px solid rgba(255,255,255,0.3)' }}
+            style={{ background: '#CE1126', color: '#fff', border: '1px solid rgba(255,255,255,0.3)' }}
           >
             Collapse ▴
           </span>
@@ -715,7 +781,7 @@ function PlacementPreviews() {
           <div className="grid md:grid-cols-2 gap-6">
             {MOCKUP_CONFIGS.slice(0, 2).map((m, i) => {
               const isMobile = mobileViews[i]
-              const accent = '#62438D'
+              const accent = '#CE1126'
               const siteLabel = '🍽️ FilipinoFoodNearMe.org'
 
               return (
@@ -771,7 +837,7 @@ function PlacementPreviews() {
             <p className="text-xs text-gray-500 mb-1">Your business featured in high-traffic educational content</p>
             <MockupKBArticle />
             <p className="text-xs text-gray-500">
-              <span className="font-semibold" style={{ color: '#62438D' }}>Included in:</span>{' '}
+              <span className="font-semibold" style={{ color: '#CE1126' }}>Included in:</span>{' '}
               Regional Spotlight + Cultural KB, National Partner + Cultural KB, Heritage Sponsor
             </p>
             <p className="text-xs text-gray-400 italic">
@@ -782,7 +848,7 @@ function PlacementPreviews() {
           <div className="grid md:grid-cols-2 gap-6 mt-6">
             {MOCKUP_CONFIGS.slice(2).map((m, i) => {
               const isMobile = mobileViews[i + 2]
-              const accent = '#085041'
+              const accent = '#0038A8'
               const siteLabel = '📅 FilipinoEventsNearMe.org'
 
               return (
@@ -1011,7 +1077,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
     : ''
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
       <div className="max-w-3xl mx-auto px-4 py-10">
 
         {/* Founding Advertiser Banner */}
@@ -1049,8 +1115,8 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                   onClick={() => setSite('ffnm')}
                   className="cursor-pointer rounded-xl border-2 p-5 flex items-center gap-4 transition-all hover:shadow-md"
                   style={{
-                    borderColor: site === 'ffnm' ? '#62438D' : '#e5e7eb',
-                    background: site === 'ffnm' ? '#F3EEFF' : '#fff',
+                    borderColor: site === 'ffnm' ? '#CE1126' : '#e5e7eb',
+                    background: site === 'ffnm' ? '#FDECEE' : '#fff',
                   }}
                 >
                   <span className="text-3xl">🍽️</span>
@@ -1065,8 +1131,8 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                   onClick={() => setSite('fenm')}
                   className="cursor-pointer rounded-xl border-2 p-5 flex items-center gap-4 transition-all hover:shadow-md"
                   style={{
-                    borderColor: site === 'fenm' ? '#085041' : '#e5e7eb',
-                    background: site === 'fenm' ? '#ECFDF5' : '#fff',
+                    borderColor: site === 'fenm' ? '#0038A8' : '#e5e7eb',
+                    background: site === 'fenm' ? '#EAF0FB' : '#fff',
                   }}
                 >
                   <span className="text-3xl">📅</span>
@@ -1107,47 +1173,41 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
               <h2 className="text-2xl font-bold text-gray-900 mb-2">Select your package</h2>
               <p className="text-gray-500 mb-6">All prices are Founding Advertiser rates — 30% off standard</p>
 
-              <div className={site === 'both' ? 'grid md:grid-cols-2 gap-6' : ''}>
+              <div className={site === 'both' ? 'grid md:grid-cols-2 gap-6 items-start' : ''}>
                 {(site === 'ffnm' || site === 'both') && (
-                  <div>
-                    {site === 'both' && (
-                      <p className="font-bold text-sm mb-3" style={{ color: '#62438D' }}>
-                        🍽️ FilipinoFoodNearMe.org
-                      </p>
-                    )}
-                    <div className="space-y-4">
-                      {PACKAGES.ffnm.map((pkg) => (
-                        <PackageCard
-                          key={pkg.val}
-                          pkg={pkg}
-                          selected={selectedFfnm?.val === pkg.val}
-                          color="violet"
-                          onClick={() => setSelectedFfnm(pkg)}
-                        />
-                      ))}
-                    </div>
-                  </div>
+                  <SitePackagesPanel
+                    site="ffnm"
+                    step={site === 'both' ? 1 : undefined}
+                    chosen={selectedFfnm?.name}
+                  >
+                    {PACKAGES.ffnm.map((pkg) => (
+                      <PackageCard
+                        key={pkg.val}
+                        pkg={pkg}
+                        selected={selectedFfnm?.val === pkg.val}
+                        color="violet"
+                        onClick={() => setSelectedFfnm(pkg)}
+                      />
+                    ))}
+                  </SitePackagesPanel>
                 )}
 
                 {(site === 'fenm' || site === 'both') && (
-                  <div>
-                    {site === 'both' && (
-                      <p className="font-bold text-sm mb-3" style={{ color: '#085041' }}>
-                        📅 FilipinoEventsNearMe.org
-                      </p>
-                    )}
-                    <div className="space-y-4">
-                      {PACKAGES.fenm.map((pkg) => (
-                        <PackageCard
-                          key={pkg.val}
-                          pkg={pkg}
-                          selected={selectedFenm?.val === pkg.val}
-                          color="teal"
-                          onClick={() => setSelectedFenm(pkg)}
-                        />
-                      ))}
-                    </div>
-                  </div>
+                  <SitePackagesPanel
+                    site="fenm"
+                    step={site === 'both' ? 2 : undefined}
+                    chosen={selectedFenm?.name}
+                  >
+                    {PACKAGES.fenm.map((pkg) => (
+                      <PackageCard
+                        key={pkg.val}
+                        pkg={pkg}
+                        selected={selectedFenm?.val === pkg.val}
+                        color="teal"
+                        onClick={() => setSelectedFenm(pkg)}
+                      />
+                    ))}
+                  </SitePackagesPanel>
                 )}
               </div>
 
@@ -1173,7 +1233,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                     </div>
                     <div className="flex justify-between font-bold text-base pt-1 border-t border-yellow-200">
                       <span>Total</span>
-                      <span style={{ color: '#62438D' }}>${total}</span>
+                      <span style={{ color: '#CE1126' }}>${total}</span>
                     </div>
                   </div>
                   <p className="text-xs mt-3 font-semibold" style={{ color: '#D1880D' }}>
@@ -1198,7 +1258,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                       onClick={() => setActiveTab('ffnm')}
                       className="px-4 py-2 rounded-full text-sm font-semibold transition-all"
                       style={{
-                        background: activeTab === 'ffnm' ? '#62438D' : '#f3f4f6',
+                        background: activeTab === 'ffnm' ? '#CE1126' : '#f3f4f6',
                         color: activeTab === 'ffnm' ? '#fff' : '#374151',
                       }}
                     >
@@ -1208,7 +1268,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                       onClick={() => setActiveTab('fenm')}
                       className="px-4 py-2 rounded-full text-sm font-semibold transition-all"
                       style={{
-                        background: activeTab === 'fenm' ? '#085041' : '#f3f4f6',
+                        background: activeTab === 'fenm' ? '#0038A8' : '#f3f4f6',
                         color: activeTab === 'fenm' ? '#fff' : '#374151',
                       }}
                     >
@@ -1240,7 +1300,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                       value={businessNameFfnm}
                       onChange={(e) => setBusinessNameFfnm(e.target.value)}
                       placeholder="Your business name"
-                      className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                      className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                     />
                   </div>
 
@@ -1254,7 +1314,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                       onChange={(e) => setDescriptionFfnm(e.target.value)}
                       placeholder="Short tagline or description"
                       rows={2}
-                      className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 resize-none"
+                      className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"
                     />
                     <p className="text-xs text-gray-400 text-right">{descriptionFfnm.length}/120</p>
                   </div>
@@ -1269,7 +1329,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                       value={ctaFfnm}
                       onChange={(e) => setCtaFfnm(e.target.value)}
                       placeholder="View listing"
-                      className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                      className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                     />
                   </div>
 
@@ -1472,7 +1532,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
 
               {(site === 'ffnm' || site === 'both') && (
                 <div className="mb-6 p-5 rounded-xl border border-gray-200 space-y-4">
-                  <p className="font-bold text-sm" style={{ color: '#62438D' }}>🍽️ FilipinoFoodNearMe.org link</p>
+                  <p className="font-bold text-sm" style={{ color: '#CE1126' }}>🍽️ FilipinoFoodNearMe.org link</p>
 
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">Link type</label>
@@ -1484,9 +1544,9 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                           onClick={() => setLinkTypeFfnm(t)}
                           className="px-3 py-1.5 rounded-full text-sm font-medium border-2 transition-all"
                           style={{
-                            borderColor: linkTypeFfnm === t ? '#62438D' : '#e5e7eb',
-                            background: linkTypeFfnm === t ? '#F3EEFF' : '#fff',
-                            color: linkTypeFfnm === t ? '#62438D' : '#374151',
+                            borderColor: linkTypeFfnm === t ? '#CE1126' : '#e5e7eb',
+                            background: linkTypeFfnm === t ? '#FDECEE' : '#fff',
+                            color: linkTypeFfnm === t ? '#CE1126' : '#374151',
                           }}
                         >
                           {t}
@@ -1502,7 +1562,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                       value={destinationUrlFfnm}
                       onChange={(e) => setDestinationUrlFfnm(e.target.value)}
                       placeholder="https://yourwebsite.com"
-                      className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                      className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                     />
                   </div>
 
@@ -1522,7 +1582,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                       value={geoFfnm}
                       onChange={(e) => setGeoFfnm(e.target.value)}
                       placeholder="e.g. Los Angeles, CA"
-                      className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                      className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                     />
                     {selectedFfnm && GEO_HINTS_FFNM[selectedFfnm.val] && (
                       <p className="text-xs text-gray-400 mt-1">{GEO_HINTS_FFNM[selectedFfnm.val]}</p>
@@ -1533,7 +1593,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
 
               {(site === 'fenm' || site === 'both') && (
                 <div className="mb-6 p-5 rounded-xl border border-gray-200 space-y-4">
-                  <p className="font-bold text-sm" style={{ color: '#085041' }}>📅 FilipinoEventsNearMe.org link</p>
+                  <p className="font-bold text-sm" style={{ color: '#0038A8' }}>📅 FilipinoEventsNearMe.org link</p>
 
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">Link type</label>
@@ -1545,9 +1605,9 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                           onClick={() => setLinkTypeFenm(t)}
                           className="px-3 py-1.5 rounded-full text-sm font-medium border-2 transition-all"
                           style={{
-                            borderColor: linkTypeFenm === t ? '#085041' : '#e5e7eb',
-                            background: linkTypeFenm === t ? '#ECFDF5' : '#fff',
-                            color: linkTypeFenm === t ? '#085041' : '#374151',
+                            borderColor: linkTypeFenm === t ? '#0038A8' : '#e5e7eb',
+                            background: linkTypeFenm === t ? '#EAF0FB' : '#fff',
+                            color: linkTypeFenm === t ? '#0038A8' : '#374151',
                           }}
                         >
                           {t}
@@ -1605,7 +1665,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                     value={contactName}
                     onChange={(e) => setContactName(e.target.value)}
                     placeholder="Full name"
-                    className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                   />
                 </div>
 
@@ -1618,7 +1678,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                     value={contactEmail}
                     onChange={(e) => setContactEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                   />
                 </div>
 
@@ -1631,7 +1691,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                     value={contactPhone}
                     onChange={(e) => setContactPhone(e.target.value)}
                     placeholder="+1 (555) 000-0000"
-                    className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                   />
                 </div>
               </div>
@@ -1649,7 +1709,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                   <div className="rounded-xl border border-gray-200 overflow-hidden">
                     <div
                       className="p-4 text-white text-sm font-bold"
-                      style={{ background: 'linear-gradient(135deg,#62438D 0%,#92345A 40%,#BF2F26 100%)' }}
+                      style={{ background: 'linear-gradient(135deg,#CE1126 0%,#A50E1F 55%,#7A0A17 100%)' }}
                     >
                       🍽️ FilipinoFoodNearMe.org
                     </div>
@@ -1662,7 +1722,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                         <span className="text-sm text-gray-600">Price</span>
                         <span>
                           <span className="line-through text-gray-400 text-xs mr-2">${selectedFfnm.standardPrice}/mo</span>
-                          <span className="font-bold" style={{ color: '#62438D' }}>${selectedFfnm.foundingPrice}/mo</span>
+                          <span className="font-bold" style={{ color: '#CE1126' }}>${selectedFfnm.foundingPrice}/mo</span>
                         </span>
                       </div>
                       <div className="flex justify-between">
@@ -1670,11 +1730,11 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                         <span className="text-sm">{selectedFfnm.geo}</span>
                       </div>
                       {businessNameFfnm && (
-                        <div className="mt-3 p-3 rounded-lg text-white text-sm" style={{ background: 'linear-gradient(135deg,#62438D,#BF2F26)' }}>
+                        <div className="mt-3 p-3 rounded-lg text-white text-sm" style={{ background: 'linear-gradient(135deg,#CE1126,#7A0A17)' }}>
                           <p className="font-bold">{businessNameFfnm}</p>
                           {descriptionFfnm && <p className="text-xs opacity-90 mt-1">{descriptionFfnm}</p>}
                           {ctaFfnm && (
-                            <span className="inline-block mt-2 text-xs bg-white px-3 py-1 rounded-full font-semibold" style={{ color: '#62438D' }}>
+                            <span className="inline-block mt-2 text-xs bg-white px-3 py-1 rounded-full font-semibold" style={{ color: '#CE1126' }}>
                               {ctaFfnm}
                             </span>
                           )}
@@ -1688,7 +1748,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                   <div className="rounded-xl border border-gray-200 overflow-hidden">
                     <div
                       className="p-4 text-white text-sm font-bold"
-                      style={{ background: 'linear-gradient(135deg,#085041 0%,#1D9E75 100%)' }}
+                      style={{ background: 'linear-gradient(135deg,#0038A8 0%,#2B6CD9 100%)' }}
                     >
                       📅 FilipinoEventsNearMe.org
                     </div>
@@ -1701,7 +1761,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                         <span className="text-sm text-gray-600">Price</span>
                         <span>
                           <span className="line-through text-gray-400 text-xs mr-2">${selectedFenm.standardPrice}/event</span>
-                          <span className="font-bold" style={{ color: '#085041' }}>${selectedFenm.foundingPrice}/event</span>
+                          <span className="font-bold" style={{ color: '#0038A8' }}>${selectedFenm.foundingPrice}/event</span>
                         </span>
                       </div>
                       <div className="flex justify-between">
@@ -1709,11 +1769,11 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                         <span className="text-sm">{selectedFenm.geo}</span>
                       </div>
                       {eventNameFenm && (
-                        <div className="mt-3 p-3 rounded-lg text-white text-sm" style={{ background: 'linear-gradient(135deg,#085041,#1D9E75)' }}>
+                        <div className="mt-3 p-3 rounded-lg text-white text-sm" style={{ background: 'linear-gradient(135deg,#0038A8,#2B6CD9)' }}>
                           <p className="font-bold">{eventNameFenm}</p>
                           {eventDateFenm && <p className="text-xs opacity-90 mt-0.5">{eventDateFenm}</p>}
                           {ctaFenm && (
-                            <span className="inline-block mt-2 text-xs bg-white px-3 py-1 rounded-full font-semibold" style={{ color: '#085041' }}>
+                            <span className="inline-block mt-2 text-xs bg-white px-3 py-1 rounded-full font-semibold" style={{ color: '#0038A8' }}>
                               {ctaFenm}
                             </span>
                           )}
@@ -1742,7 +1802,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                     </div>
                     <div className="flex justify-between font-bold text-base pt-1 border-t border-yellow-200">
                       <span>Total</span>
-                      <span style={{ color: '#62438D' }}>${total}</span>
+                      <span style={{ color: '#CE1126' }}>${total}</span>
                     </div>
                   </div>
                 </div>
@@ -1762,7 +1822,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
                 onClick={handleCheckout}
                 disabled={loading}
                 className="w-full py-4 rounded-full text-white font-bold text-lg shadow-lg transition-all hover:opacity-90 disabled:opacity-60 flex items-center justify-center gap-3"
-                style={{ background: 'linear-gradient(135deg,#62438D 0%,#92345A 40%,#BF2F26 100%)' }}
+                style={{ background: 'linear-gradient(135deg,#CE1126 0%,#A50E1F 55%,#7A0A17 100%)' }}
               >
                 {loading && (
                   <svg className="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24" fill="none">
@@ -1788,7 +1848,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
               onClick={back}
               disabled={step === 1}
               className="px-6 py-2.5 rounded-full border-2 font-semibold text-sm transition-all disabled:opacity-30"
-              style={{ borderColor: '#62438D', color: '#62438D' }}
+              style={{ borderColor: '#CE1126', color: '#CE1126' }}
             >
               ← Back
             </button>
@@ -1797,7 +1857,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
               <button
                 onClick={next}
                 className="px-8 py-2.5 rounded-full font-semibold text-sm text-white transition-all hover:opacity-90"
-                style={{ background: '#62438D' }}
+                style={{ background: '#CE1126' }}
               >
                 Next →
               </button>

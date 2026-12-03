@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { preparePhotoForUpload } from '@/lib/prepare-photo'
 import type { OwnerDashboardData, TagStatus } from '@/lib/types/owner'
 import FeaturedCard from '@/app/components/owner/FeaturedCard'
 
@@ -323,7 +324,7 @@ export default function OwnerDashboardPage() {
     const form = new FormData()
     form.append('token', token)
     form.append('listingSlug', data.listing.slug)
-    form.append('file', file)
+    form.append('file', await preparePhotoForUpload(file))
     const res = await fetch('/api/owner/upload-photo', { method: 'POST', body: form })
     const json = await res.json()
     if (!res.ok) {
@@ -751,7 +752,7 @@ export default function OwnerDashboardPage() {
                         disabled={uploading}
                         className="block w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 disabled:opacity-50"
                       />
-                      <p className="text-xs text-gray-400 mt-2">JPEG, PNG, or WebP · max 5 MB</p>
+                      <p className="text-xs text-gray-400 mt-2">JPEG, PNG, or WebP · phone photos are fine, we straighten and resize them for you</p>
                       {uploading && <p className="text-xs text-blue-600 mt-2">Uploading…</p>}
                       {uploadError && <p className="text-xs text-red-600 mt-2">{uploadError}</p>}
                     </div>

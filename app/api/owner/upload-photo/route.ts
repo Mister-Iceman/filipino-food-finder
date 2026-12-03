@@ -66,12 +66,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Photo limit reached (5 max)' }, { status: 400 })
   }
 
-  // Resize with sharp: max 1200px wide, JPEG 80%
+  // Straighten and resize with sharp. rotate() with no angle applies the
+  // phone's EXIF orientation to the pixels (otherwise portrait shots can show
+  // sideways once the EXIF data is dropped). Then fit inside 1600x1600 so tall
+  // and wide photos both stay a sensible size, and save as JPEG 80%.
   const buffer = Buffer.from(await file.arrayBuffer())
-  const resized = await sharp(buffer)
-    .resize({ width: 1200, withoutEnlargement: true })
-    .jpeg({ quality: 80 })
-    .toBuffer()
+  let resized: Buffer
+  try {
+    resized = await sharp(buffer)
+      .rotate()
+      .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
+      .flatten({ background: '#ffffff' })
+      .jpeg({ quality: 80 })
+      .toBuffer()
+  } catch {
+    return NextResponse.json({ error: "We couldn't read that image. Please try a JPEG or PNG." }, { status: 400 })
+  }
 
   const photoId = crypto.randomUUID()
   const storagePath = `${listingSlug}/${photoId}.jpg`
