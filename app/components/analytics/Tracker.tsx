@@ -4,32 +4,10 @@ import {
   createContext, useContext, useEffect, useRef, useCallback, ReactNode,
 } from 'react'
 import { usePathname } from 'next/navigation'
-import { createClient } from '@supabase/supabase-js'
+import { enqueueTracking, flushTracking } from '../../../lib/track-queue'
 
-// ─── Direct Supabase client (eliminates /api/track/* serverless invocations) ──
-
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-
-/**
- * keepalive fetch to Supabase REST API — used for page-exit writes that must
- * survive navigation (equivalent to navigator.sendBeacon but with auth headers).
- */
-function restFetch(table: string, method: 'POST' | 'PATCH', data: object, filter = '') {
-  fetch(`${SUPABASE_URL}/rest/v1/${table}${filter ? `?${filter}` : ''}`, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      'apikey': SUPABASE_ANON_KEY,
-      'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-      'Prefer': 'return=minimal',
-    },
-    body: JSON.stringify(data),
-    keepalive: true,
-  }).catch(() => {})
-}
+// All writes go to /api/track (validated and written server-side); the
+// browser key can't write, change or delete analytics rows.
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -91,33 +69,6 @@ function getUTMParams(): Record<string, string | null> {
   }
 }
 
-function getDeviceType(): string {
-  const ua = navigator.userAgent
-  if (/ipad/i.test(ua)) return 'tablet'
-  if (/mobile|android|iphone|ipod/i.test(ua)) return 'mobile'
-  return 'desktop'
-}
-
-function getBrowser(): string {
-  const ua = navigator.userAgent
-  if (/edg\//i.test(ua)) return 'Edge'
-  if (/chrome\//i.test(ua)) return 'Chrome'
-  if (/firefox\//i.test(ua)) return 'Firefox'
-  if (/safari\//i.test(ua)) return 'Safari'
-  if (/opera\//i.test(ua)) return 'Opera'
-  return 'Other'
-}
-
-function getOS(): string {
-  const ua = navigator.userAgent
-  if (/windows/i.test(ua)) return 'Windows'
-  if (/macintosh|mac os x/i.test(ua)) return 'macOS'
-  if (/android/i.test(ua)) return 'Android'
-  if (/iphone|ipad|ipod/i.test(ua)) return 'iOS'
-  if (/linux/i.test(ua)) return 'Linux'
-  return 'Other'
-}
-
 // ─── Context ──────────────────────────────────────────────────────────────────
 
 const TrackerContext = createContext<TrackerContextValue | null>(null)
@@ -157,34 +108,33 @@ export default function FFNMTracker({ children }: { children: ReactNode }) {
     if (!sessionStartedRef.current) {
       sessionStartedRef.current = true
       const utm = getUTMParams()
-      // Direct Supabase write — zero serverless invocations
-      supabase.from('sessions').upsert({
-        id: sessionIdRef.current,
+      enqueueTracking({
+        k: 'session',
+        session_id: sessionIdRef.current,
         visitor_id: visitorIdRef.current,
         entry_page: window.location.pathname,
         referrer: document.referrer || null,
         utm_source: utm.utm_source ?? null,
         utm_medium: utm.utm_medium ?? null,
         utm_campaign: utm.utm_campaign ?? null,
-        device_type: getDeviceType(),
-        browser: getBrowser(),
-        os: getOS(),
-        screen_width: window.screen.width,
-        screen_height: window.screen.height,
-        // country/city omitted — server-side IP geo not available client-side
-      }, { onConflict: 'id', ignoreDuplicates: true }).then(() => {}, () => {})
+      })
     }
 
     // End session on tab/window close — keepalive survives unload
     const handleUnload = () => {
-      restFetch('sessions', 'PATCH', {
+      enqueueTracking({
+        k: 'session_exit',
+        session_id: sessionIdRef.current,
+        visitor_id: visitorIdRef.current,
         exit_page: pagePathRef.current,
-        ended_at: new Date().toISOString(),
-      }, `id=eq.${sessionIdRef.current}`)
+        page_count: stepRef.current,
+        ended: true,
+      })
+      flushTracking()
     }
 
-    window.addEventListener('beforeunload', handleUnload)
-    return () => window.removeEventListener('beforeunload', handleUnload)
+    window.addEventListener('pagehide', handleUnload)
+    return () => window.removeEventListener('pagehide', handleUnload)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -211,17 +161,23 @@ export default function FFNMTracker({ children }: { children: ReactNode }) {
       const elapsed = Math.round((Date.now() - pageStartRef.current) / 1000)
       const prevPath = pagePathRef.current
 
-      // keepalive PATCH — survives client-side navigation
-      restFetch('page_views', 'PATCH', {
+      enqueueTracking({
+        k: 'pv_exit',
+        session_id: sessionIdRef.current,
+        visitor_id: visitorIdRef.current,
+        page_path: prevPath,
+        step_number: stepRef.current,
         duration_seconds: elapsed,
         scroll_depth: maxScrollRef.current,
         is_bounce: elapsed < 10 && stepRef.current <= 1,
-      }, `session_id=eq.${sessionIdRef.current}&page_path=eq.${encodeURIComponent(prevPath)}&order=created_at.desc&limit=1`)
-
-      restFetch('sessions', 'PATCH', {
+      })
+      enqueueTracking({
+        k: 'session_exit',
+        session_id: sessionIdRef.current,
+        visitor_id: visitorIdRef.current,
         exit_page: pathname,
         page_count: stepRef.current + 1,
-      }, `id=eq.${sessionIdRef.current}`)
+      })
     }
 
     // Reset per-page state
@@ -233,8 +189,9 @@ export default function FFNMTracker({ children }: { children: ReactNode }) {
     const utm = getUTMParams()
     const currentStep = stepRef.current
 
-    // Direct Supabase write — zero serverless invocations
-    supabase.from('page_views').insert({
+    // One item writes the page view and the journey step server-side
+    enqueueTracking({
+      k: 'pv',
       session_id: sessionIdRef.current,
       visitor_id: visitorIdRef.current,
       page_path: pathname,
@@ -243,54 +200,42 @@ export default function FFNMTracker({ children }: { children: ReactNode }) {
       utm_source: utm.utm_source ?? null,
       utm_medium: utm.utm_medium ?? null,
       utm_campaign: utm.utm_campaign ?? null,
-      device_type: getDeviceType(),
-      browser: getBrowser(),
-      os: getOS(),
       screen_width: window.screen.width,
       screen_height: window.screen.height,
       step_number: currentStep,
-      // country/region/city omitted — requires server-side IP geo
-    }).then(() => {}, () => {})
-
-    // Also track user journey step
-    if (currentStep != null) {
-      supabase.from('user_journeys').insert({
-        session_id: sessionIdRef.current,
-        visitor_id: visitorIdRef.current,
-        step_number: currentStep,
-        page_path: pathname,
-      }).then(() => {}, () => {})
-    }
+    })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 
   // ── Tracking helpers ──────────────────────────────────────────────────────
 
+  const ids = () => ({ session_id: sessionIdRef.current, visitor_id: visitorIdRef.current })
+
   const trackInteraction = useCallback((params: InteractionParams) => {
-    supabase.from('listing_interactions').insert({
-      session_id: sessionIdRef.current,
-      visitor_id: visitorIdRef.current,
+    enqueueTracking({
+      k: 'interaction',
       ...params,
-      listing_id: params.listing_id != null ? String(params.listing_id) : undefined,
-    }).then(() => {}, () => {})
+      ...ids(),
+      listing_id: params.listing_id != null ? String(params.listing_id) : null,
+    })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const trackSearch = useCallback((params: SearchParams) => {
-    supabase.from('search_queries').insert({
-      session_id: sessionIdRef.current,
-      visitor_id: visitorIdRef.current,
-      ...params,
-    }).then(() => {}, () => {})
+    enqueueTracking({ k: 'search', ...params, ...ids() })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const trackOutbound = useCallback((params: OutboundParams) => {
-    // Use keepalive fetch — this fires on link click, page may navigate away
-    restFetch('outbound_clicks', 'POST', {
-      session_id: sessionIdRef.current,
-      visitor_id: visitorIdRef.current,
+    // The user is leaving the page, so send right away
+    enqueueTracking({
+      k: 'outbound',
       ...params,
-      listing_id: params.listing_id != null ? String(params.listing_id) : undefined,
+      ...ids(),
+      listing_id: params.listing_id != null ? String(params.listing_id) : null,
     })
+    flushTracking()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const value: TrackerContextValue = {
