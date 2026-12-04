@@ -272,9 +272,20 @@ export default function AdminPage() {
       google_rating: formData.google_rating ? parseFloat(formData.google_rating) : null,
       google_reviews_count: formData.google_reviews_count ? parseInt(formData.google_reviews_count) : 0
     }
-    const { error } = await supabase
-      .from('listings')
-      .insert([dataToSubmit])
+    let error: { message: string } | null = null
+    try {
+      const res = await fetch('/api/admin/listings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dataToSubmit),
+      })
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}))
+        error = { message: json.error ?? `Request failed (${res.status})` }
+      }
+    } catch {
+      error = { message: 'Network or server error' }
+    }
     if (!error) {
       alert('Restaurant added!')
       // Bust the /directory data cache so the new listing appears immediately

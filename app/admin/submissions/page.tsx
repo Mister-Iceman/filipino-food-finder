@@ -113,10 +113,20 @@ export default function AdminSubmissionsPage() {
 
   const handleFenmSponsorToggle = async (listingId: number, currentValue: boolean) => {
     setTogglingFenmSponsor(prev => new Set(prev).add(listingId))
-    const { error } = await supabase
-      .from('listings')
-      .update({ show_on_fenm: !currentValue })
-      .eq('id', listingId)
+    let error: { message: string } | null = null
+    try {
+      const res = await fetch('/api/admin/listings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: listingId, show_on_fenm: !currentValue }),
+      })
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}))
+        error = { message: json.error ?? `Request failed (${res.status})` }
+      }
+    } catch {
+      error = { message: 'Network or server error' }
+    }
     if (error) {
       alert('Error updating FENM sponsor toggle: ' + error.message)
     } else {
