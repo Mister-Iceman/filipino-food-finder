@@ -224,9 +224,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+    if (!key) { console.warn('track: server key is not set in this environment'); return ok() }
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      key,
       { auth: { persistSession: false } },
     )
 
@@ -252,12 +254,14 @@ export async function POST(req: NextRequest) {
         .eq('id', x.session_id as string).gte('created_at', since24h))
     }
     const results = await Promise.allSettled(writes)
+    console.log('track: wrote', items.length, 'items in', writes.length, 'writes')
     for (const r of results) {
       const err = r.status === 'rejected' ? r.reason : (r.value as { error?: { message?: string } })?.error
       if (err) console.warn('track: write failed', (err as { message?: string })?.message ?? String(err))
     }
-  } catch {
-    // never break the site
+  } catch (err) {
+    // never break the site, but leave a trace in the logs
+    console.warn('track: request failed', err instanceof Error ? err.message : String(err))
   }
   return ok()
 }
