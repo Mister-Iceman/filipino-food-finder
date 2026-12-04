@@ -254,7 +254,9 @@ export async function POST(req: NextRequest) {
         .eq('id', x.session_id as string).gte('created_at', since24h))
     }
     const results = await Promise.allSettled(writes)
-    console.log('track: wrote', items.length, 'items in', writes.length, 'writes')
+    const got = items.map(r => (r && typeof r === 'object' ? String((r as Obj).k) : '?')).join(',')
+    const kept = Object.entries(rows).filter(([, l]) => l.length).map(([t, l]) => `${t}=${l.length}`).join(',')
+    console.log('track: got', got, '| kept', kept || 'none', '| updates', pageExits.length + sessionUpdates.length, '| writes', writes.length)
     for (const r of results) {
       const err = r.status === 'rejected' ? r.reason : (r.value as { error?: { message?: string } })?.error
       if (err) console.warn('track: write failed', (err as { message?: string })?.message ?? String(err))
