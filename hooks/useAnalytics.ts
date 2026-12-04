@@ -1,10 +1,4 @@
-import { createClient } from '@supabase/supabase-js'
-
-// Direct Supabase client — eliminates /api/analytics serverless invocations
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+import { enqueueTracking } from '../lib/track-queue'
 
 function getSessionId(): string {
   try {
@@ -18,25 +12,6 @@ function getSessionId(): string {
   } catch {
     return 'unknown'
   }
-}
-
-function getDeviceType(): string {
-  if (typeof navigator === 'undefined') return 'desktop'
-  const ua = navigator.userAgent
-  if (/ipad/i.test(ua)) return 'tablet'
-  if (/mobile|android|iphone|ipod/i.test(ua)) return 'mobile'
-  return 'desktop'
-}
-
-function getBrowser(): string {
-  if (typeof navigator === 'undefined') return 'unknown'
-  const ua = navigator.userAgent
-  if (/edg\//i.test(ua)) return 'Edge'
-  if (/chrome\//i.test(ua)) return 'Chrome'
-  if (/firefox\//i.test(ua)) return 'Firefox'
-  if (/safari\//i.test(ua)) return 'Safari'
-  if (/opera\//i.test(ua)) return 'Opera'
-  return 'Other'
 }
 
 interface EventData {
@@ -55,25 +30,22 @@ interface EventData {
 export function trackEvent(eventType: string, data: EventData = {}): void {
   try {
     const session_id = getSessionId()
-    // Direct Supabase write — zero serverless invocations
-    supabase.from('analytics_events').insert({
+    // Sent to /api/track, which validates and writes it server-side
+    enqueueTracking({
+      k: 'event',
       event_type: eventType,
       session_id,
       page: data.page ?? null,
       referrer: data.referrer ?? null,
       search_query: data.search_query ?? null,
       listing_id: data.listing_id != null ? String(data.listing_id) : null,
-      scroll_depth: data.scroll_depth != null ? Number(data.scroll_depth) : null,
-      active_time: data.active_time != null ? Number(data.active_time) : null,
-      total_time: data.total_time != null ? Number(data.total_time) : null,
+      scroll_depth: data.scroll_depth ?? null,
+      active_time: data.active_time ?? null,
+      total_time: data.total_time ?? null,
       section: data.section ?? null,
       article_slug: data.article_slug ?? null,
       lead_type: data.lead_type ?? null,
-      user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
-      device_type: getDeviceType(),
-      browser: getBrowser(),
-      // country/city omitted — requires server-side IP geo lookup
-    }).then(() => {}, () => {})
+    })
   } catch {
     // fail silently
   }
