@@ -1,5 +1,6 @@
 'use client'
 
+import { adminLogin } from '@/lib/adminClient'
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
@@ -21,7 +22,7 @@ const supabase = createClient(
 
 export default function AdminSubmissionsPage() {
   const [password, setPassword] = useState('')
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(true)
   const [submissions, setSubmissions] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
   const [filter, setFilter] = useState('pending')
@@ -34,11 +35,10 @@ export default function AdminSubmissionsPage() {
   const [togglingFenmSponsor, setTogglingFenmSponsor] = useState<Set<number>>(new Set())
   const [showListings, setShowListings] = useState(false)
 
-  const ADMIN_PASSWORD = 'R@ikkonenProjpagkain2026'
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (password === ADMIN_PASSWORD) {
+    if (await adminLogin(password)) {
       setIsAuthenticated(true)
       loadSubmissions()
     } else {

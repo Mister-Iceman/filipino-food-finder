@@ -1,19 +1,18 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
+import { isAdminRequest } from '@/lib/adminAuth'
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
 
-const ADMIN_PASSWORD = 'R@ikkonenProjpagkain2026'
 
 export async function POST(request: Request) {
-  const body = await request.json()
-  
-  if (body.password !== ADMIN_PASSWORD) {
+  if (!(await isAdminRequest(request))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  const body = await request.json()
   
   const { error } = await supabaseAdmin
     .from('events')

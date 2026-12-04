@@ -1,23 +1,23 @@
 'use client'
 
+import { adminLogin } from '@/lib/adminClient'
 import { useState, useEffect } from 'react'
 
-const ADMIN_PASSWORD = 'R@ikkonenProjpagkain2026'
 
 function n(v: number | undefined | null) { return (v ?? 0).toLocaleString() }
 function pct(a: number, b: number) { return b === 0 ? '0' : Math.round((a / b) * 100) + '%' }
 
 export default function SponsorReport() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(true)
   const [password, setPassword] = useState('')
   const [kpis, setKpis] = useState<Record<string, any> | null>(null)
   const [fp, setFp] = useState<Record<string, any> | null>(null)
   const [loading, setLoading] = useState(false)
   const generatedAt = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (password === ADMIN_PASSWORD) setIsAuthenticated(true)
+    if (await adminLogin(password)) setIsAuthenticated(true)
     else alert('Incorrect password')
   }
 

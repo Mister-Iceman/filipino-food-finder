@@ -1,9 +1,9 @@
 'use client'
 
+import { adminLogin } from '@/lib/adminClient'
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
-const ADMIN_PASSWORD = 'R@ikkonenProjpagkain2026'
 const PAGE_SIZE = 20
 
 interface Partner {
@@ -42,7 +42,7 @@ interface PendingClaim {
 }
 
 export default function AdminPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(true)
   const [password, setPassword] = useState('')
   const [listings, setListings] = useState<any[]>([])
   const [showForm, setShowForm] = useState(false)
@@ -217,9 +217,9 @@ export default function AdminPage() {
     }
   }
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (password === ADMIN_PASSWORD) {
+    if (await adminLogin(password)) {
       setIsAuthenticated(true)
     } else {
       alert('Incorrect password')

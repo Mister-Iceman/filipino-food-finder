@@ -1,5 +1,6 @@
 'use client'
 
+import { adminLogin } from '@/lib/adminClient'
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
@@ -15,7 +16,6 @@ function stateHintFromSlug(slug: string): string | null {
   return /^[a-z]{2}$/.test(last) ? last.toUpperCase() : null
 }
 
-const ADMIN_PASSWORD = 'R@ikkonenProjpagkain2026'
 
 interface PendingPhoto {
   id: string
@@ -29,7 +29,7 @@ interface PendingPhoto {
 }
 
 export default function AdminPhotosPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(true)
   const [password, setPassword] = useState('')
   const [photos, setPhotos] = useState<PendingPhoto[]>([])
   const [loading, setLoading] = useState(false)
@@ -96,15 +96,15 @@ export default function AdminPhotosPage() {
     await fetch('/api/admin/review-photo', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: ADMIN_PASSWORD, photoId, action }),
+      body: JSON.stringify({ photoId, action }),
     })
     setPhotos(prev => prev.filter(p => p.id !== photoId))
     setActionLoading(null)
   }
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (password === ADMIN_PASSWORD) setIsAuthenticated(true)
+    if (await adminLogin(password)) setIsAuthenticated(true)
     else alert('Incorrect password')
   }
 

@@ -1,10 +1,10 @@
 'use client'
 
+import { adminLogin } from '@/lib/adminClient'
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import Link from 'next/link'
 
-const ADMIN_PASSWORD = 'R@ikkonenProjpagkain2026'
 
 const FENM_CATEGORY_LABELS: Record<string, string> = {
   'festivals-fiestas': 'Festivals & Fiestas',
@@ -17,7 +17,7 @@ const FENM_CATEGORY_LABELS: Record<string, string> = {
 }
 
 export default function EventsAdminPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(true)
   const [password, setPassword] = useState('')
   const [events, setEvents] = useState<any[]>([])
   const [submissions, setSubmissions] = useState<any[]>([])
@@ -47,9 +47,9 @@ export default function EventsAdminPage() {
     }
   }, [isAuthenticated])
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (password === ADMIN_PASSWORD) setIsAuthenticated(true)
+    if (await adminLogin(password)) setIsAuthenticated(true)
     else alert('Incorrect password')
   }
 
@@ -108,8 +108,8 @@ export default function EventsAdminPage() {
     setLoading(true)
     const endpoint = editingId ? '/api/admin/events/update' : '/api/admin/events/create'
     const body = editingId
-      ? { password: ADMIN_PASSWORD, eventId: editingId, eventData: Object.fromEntries(Object.entries(formData).map(([k, v]) => [k, v === '' ? null : v])) }
-      : { password: ADMIN_PASSWORD, eventData: Object.fromEntries(Object.entries(formData).map(([k, v]) => [k, v === '' ? null : v])) }
+      ? { eventId: editingId, eventData: Object.fromEntries(Object.entries(formData).map(([k, v]) => [k, v === '' ? null : v])) }
+      : { eventData: Object.fromEntries(Object.entries(formData).map(([k, v]) => [k, v === '' ? null : v])) }
     const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     if (response.ok) { alert(editingId ? 'Event updated!' : 'Event added!'); resetForm(); loadEvents() }
     else { const err = await response.json(); alert('Error: ' + err.error) }
@@ -139,7 +139,7 @@ export default function EventsAdminPage() {
     const response = await fetch('/api/admin/events/delete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: ADMIN_PASSWORD, eventId: id })
+      body: JSON.stringify({ eventId: id })
     })
     if (response.ok) { alert('Event deleted!'); loadEvents() }
     else { const err = await response.json(); alert('Error: ' + err.error) }

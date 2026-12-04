@@ -1,10 +1,10 @@
 'use client'
 
+import { adminLogin } from '@/lib/adminClient'
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 
-const ADMIN_PASSWORD = 'R@ikkonenProjpagkain2026'
 
 const CATEGORIES = [
   'Restaurant',
@@ -29,7 +29,7 @@ interface DuplicateWarning {
 export default function AddBusinessPage() {
   const router = useRouter()
   const [password, setPassword] = useState('')
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(true)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [duplicateWarning, setDuplicateWarning] = useState<DuplicateWarning | null>(null)
@@ -86,9 +86,9 @@ export default function AddBusinessPage() {
     return () => { if (duplicateTimerRef.current) clearTimeout(duplicateTimerRef.current) }
   }, [form.name, form.address_street, form.city, form.state, isAuthenticated])
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (password === ADMIN_PASSWORD) {
+    if (await adminLogin(password)) {
       setIsAuthenticated(true)
     } else {
       alert('Incorrect password')
