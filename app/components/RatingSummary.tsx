@@ -24,7 +24,7 @@ export default function RatingSummary({ listingId, category, initialRatings }: R
     async function fetchRatings() {
       const { data } = await supabase
         .from('ratings')
-        .select('*')
+        .select('id, listing_id, listing_category, taste_style, price, portion_size, good_for, parking, what_they_have, selection, ready_to_eat, created_at, updated_at')
         .eq('listing_id', listingId)
 
       setRatings(data || [])
