@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { adsCheckoutLive } from '../../lib/ads-availability'
 
 // The home page's Featured spot. There is no paid featured business yet, so it
 // shows an open "Your business here" card that links to Advertise, where the
@@ -6,6 +7,8 @@ import Link from 'next/link'
 // real listing card here instead. No made-up businesses on the home page.
 
 export default function FeaturedSlot() {
+  // While paid ads are closed, the card invites questions instead of selling a plan.
+  const live = adsCheckoutLive()
   return (
     <section className="py-14 px-4 border-y border-gray-100" style={{ backgroundColor: '#FAFAF8' }} aria-label="Featured spot">
       <div className="max-w-2xl mx-auto">
@@ -21,17 +24,18 @@ export default function FeaturedSlot() {
             Your business here
           </h2>
           <p className="text-gray-500 mb-6 max-w-md mx-auto">
-            This spot goes to one featured Filipino food business at a time. See a sample of how your
-            listing looks and pick a plan on the Advertise page.
+            {live
+              ? 'This spot goes to one featured Filipino food business at a time. See a sample of how your listing looks and pick a plan on the Advertise page.'
+              : 'This spot will go to one featured Filipino food business at a time. Featured listings are coming soon. See a sample of how one could look and ask us about it.'}
           </p>
           <span
             className="inline-block px-8 py-4 rounded-full font-bold text-white shadow-lg group-hover:brightness-110 transition-all text-base"
             style={{ backgroundColor: '#D4A017' }}
           >
-            See how it looks →
+            {live ? 'See how it looks →' : 'See a sample →'}
           </span>
           <p className="mt-3 text-sm font-medium" style={{ color: '#92400E' }}>
-            30% off for life · Limited spots · No contracts
+            {live ? '30% off for life · Limited spots · No contracts' : 'Coming soon · Nothing to buy yet'}
           </p>
         </Link>
       </div>
