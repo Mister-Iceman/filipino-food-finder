@@ -19,6 +19,9 @@ import { retryFetch } from '@/lib/retry-fetch'
 export const revalidate = 3600
 
 
+// Everything a rating shows publicly; reviewer emails stay server-side.
+const RATING_PUBLIC_COLUMNS = 'id, listing_id, listing_category, taste_style, price, portion_size, good_for, parking, what_they_have, selection, ready_to_eat, created_at, updated_at'
+
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -142,7 +145,7 @@ export default async function ListingPage({ params }: { params: Params }) {
       .select('*, dish_tags(id, name, category, display_order)')
       .eq('business_id', listing.id)
       .order('dish_tags(display_order)'),
-    supabase.from('ratings').select('*').eq('listing_id', listing.id),
+    supabase.from('ratings').select(RATING_PUBLIC_COLUMNS).eq('listing_id', listing.id),
   ])
 
   const isGrocery =

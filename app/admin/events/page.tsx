@@ -61,12 +61,12 @@ export default function EventsAdminPage() {
   }
 
   const loadSubmissions = async () => {
-    const { data } = await supabase
-      .from('event_submissions')
-      .select('*')
-      .eq('status', 'pending')
-      .order('created_at', { ascending: false })
-    if (data) setSubmissions(data)
+    // Read through the password-protected admin API: submissions hold
+    // submitter emails, so the browser key can't read them directly.
+    const res = await fetch('/api/admin/get-event-submissions?status=pending')
+    if (!res.ok) return
+    const { submissions } = await res.json()
+    if (submissions) setSubmissions(submissions)
   }
 
   const handleApprove = async (id: number) => {
