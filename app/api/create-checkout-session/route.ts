@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { adsCheckoutLive } from '../../../lib/ads-availability'
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { PACKAGES, calculateOrderTotal } from '../../../lib/ad-packages'
@@ -15,6 +16,13 @@ function toSlug(name: string) {
 }
 
 export async function POST(request: NextRequest) {
+  // Paid advertising is closed until fulfillment exists (lib/ads-availability).
+  if (!adsCheckoutLive()) {
+    return NextResponse.json(
+      { error: 'Advertising purchases are not open yet. Please email advertise@filipinofoodnearme.org.' },
+      { status: 503 },
+    )
+  }
   try {
     const body = await request.json()
     const {

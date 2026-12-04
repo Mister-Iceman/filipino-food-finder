@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import AdvertiseWizard from '../components/advertise/AdvertiseWizard'
 import { getNetworkStats } from '../../lib/site-stats'
+import { adsCheckoutLive } from '../../lib/ads-availability'
 
 export const revalidate = 3600 // hourly, so network figures stay current
 
@@ -20,5 +21,5 @@ export const metadata: Metadata = {
 
 export default async function AdvertisePage() {
   const stats = await getNetworkStats()
-  return <AdvertiseWizard stats={stats} />
+  return <AdvertiseWizard stats={stats} checkoutLive={adsCheckoutLive()} />
 }

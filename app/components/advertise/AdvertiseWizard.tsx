@@ -926,7 +926,7 @@ function PlacementPreviews() {
 
 // ── Main wizard ────────────────────────────────────────────────────────────
 
-export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
+export default function AdvertiseWizard({ stats, checkoutLive }: { stats: NetworkStats; checkoutLive: boolean }) {
   const [step, setStep] = useState(1)
   const [site, setSite] = useState<Site>(null)
   const [selectedFfnm, setSelectedFfnm] = useState<FfnmPackage | null>(null)
@@ -1028,6 +1028,7 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
   }
 
   const handleCheckout = async () => {
+    if (!checkoutLive) return
     if (!contactName.trim() || !contactEmail.trim()) {
       setCheckoutError('Contact name and email are required.')
       return
@@ -1104,15 +1105,26 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
       <div className="max-w-3xl mx-auto px-4 py-10">
 
-        {/* Founding Advertiser Banner */}
-        <div
-          className="rounded-xl px-5 py-4 mb-6 text-center"
-          style={{ background: 'linear-gradient(135deg,#633806,#D1880D)' }}
-        >
-          <p className="font-semibold text-sm" style={{ color: '#FEF3C7' }}>
-            🏅 Founding Advertiser Pricing — 30% off, locked in for life as long as your subscription stays active. Offer ends March 31, 2027.
-          </p>
-        </div>
+        {checkoutLive ? (
+          <>
+            {/* Founding Advertiser Banner */}
+            <div
+              className="rounded-xl px-5 py-4 mb-6 text-center"
+              style={{ background: 'linear-gradient(135deg,#633806,#D1880D)' }}
+            >
+              <p className="font-semibold text-sm" style={{ color: '#FEF3C7' }}>
+                🏅 Founding Advertiser Pricing — 30% off, locked in for life as long as your subscription stays active. Offer ends March 31, 2027.
+              </p>
+            </div>
+
+          </>
+        ) : (
+          <div className="rounded-xl px-5 py-4 mb-6 text-center bg-gray-900">
+            <p className="font-semibold text-sm text-amber-100">
+              Advertising is coming soon. The packages and previews on this page show what we&rsquo;re building. Nothing can be bought yet.
+            </p>
+          </div>
+        )}
 
         {/* Why advertise */}
         <WhyAdvertise stats={stats} />
@@ -1121,8 +1133,34 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
         <ListingPreviewCard className="mb-8" />
 
         {/* Placement preview */}
+        {!checkoutLive && (
+          <p className="text-xs text-gray-500 mb-2">
+            Illustrations of planned ad placements. These spots aren&rsquo;t available to buy yet.
+          </p>
+        )}
         <PlacementPreviews />
 
+        {/* Paid checkout is closed: no wizard, no uploads, no payment */}
+        {!checkoutLive && (
+          <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Coming soon</h2>
+            <p className="text-gray-600 mb-6">
+              We&rsquo;re finishing the system that places and reports on ads, so we aren&rsquo;t taking
+              orders yet. Want to be first in line, or have a question? Email us and we&rsquo;ll get back to you.
+            </p>
+            <a
+              href="mailto:advertise@filipinofoodnearme.org?subject=Advertising%20inquiry"
+              className="inline-block px-8 py-3 rounded-full font-semibold text-sm text-white hover:opacity-90"
+              style={{ background: '#CE1126' }}
+            >
+              Email advertise@filipinofoodnearme.org
+            </a>
+            <p className="text-xs text-gray-400 mt-4">No payment is taken on this page.</p>
+          </div>
+        )}
+
+        {checkoutLive && (
+          <>
         {/* Wizard card */}
         <div className="bg-white rounded-2xl shadow-lg p-8">
           <StepIndicator step={step} />
@@ -1888,6 +1926,8 @@ export default function AdvertiseWizard({ stats }: { stats: NetworkStats }) {
             )}
           </div>
         </div>
+          </>
+        )}
       </div>
     </div>
   )
