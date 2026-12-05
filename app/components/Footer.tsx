@@ -133,7 +133,7 @@ export default function Footer() {
               </div>
               <a
                 href="mailto:info@filipinofoodnearme.org"
-                className="text-gray-400 hover:text-white transition-colors block mb-4"
+                className="text-gray-400 hover:text-white transition-colors block mb-4 break-all"
               >
                 info@filipinofoodnearme.org
               </a>
