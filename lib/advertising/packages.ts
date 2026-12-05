@@ -14,7 +14,7 @@
  * All prices are in whole cents and exclude applicable taxes.
  */
 
-export const AD_CONFIG_VERSION = '2026-12-05.release-a.1'
+export const AD_CONFIG_VERSION = '2026-12-05.release-a.2'
 
 export type Site = 'ffnm' | 'fenm'
 export type Currency = 'USD' | 'CAD'
@@ -56,14 +56,38 @@ export const FOUNDING_PROMOTION = {
   /** FFNM monthly packages: founding rate lasts this many paid months, then standard. */
   ffnmMonths: 12,
   /**
-   * Enrollment window. null opens = not started. The clock starts only on an
-   * explicitly approved launch date, never because a page was published.
-   * Close date carried over from the owner's Dec 3, 2026 decision; confirm.
+   * Founding enrollment window, in days. It starts only on the date the owner
+   * approves for paid enrollment, never because a page was published.
+   * FFNM: the rate is locked in by enrolling during the window.
+   * FENM: the rate applies to eligible event purchases made during the window.
    */
+  enrollmentWindowDays: 90,
+  /** ISO date (YYYY-MM-DD) paid enrollment opened. null = not started. */
   enrollmentOpens: null as string | null,
-  enrollmentCloses: '2027-03-31',
   stacksWithOtherDiscounts: false,
 } as const
+
+/** Last day of the founding enrollment window, or null while it hasn't started. */
+export function foundingEnrollmentCloses(opens: string | null = FOUNDING_PROMOTION.enrollmentOpens): string | null {
+  if (!opens || !/^\d{4}-\d{2}-\d{2}$/.test(opens)) return null
+  const d = new Date(`${opens}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + FOUNDING_PROMOTION.enrollmentWindowDays - 1)
+  return d.toISOString().slice(0, 10)
+}
+
+/**
+ * Refund and cancellation policy (owner decision, Dec 5, 2026). One source for
+ * the Advertise page, guide, FAQs, terms and, later, checkout disclosures.
+ */
+export const REFUND_POLICY: { id: string; text: string }[] = [
+  { id: 'before-activation', text: 'If you cancel before your campaign starts and you have already paid, you get a full refund.' },
+  { id: 'after-activation', text: 'After your campaign starts, we generally do not give refunds for voluntary cancellation or because you are unhappy with how the ad performed.' },
+  { id: 'billing-errors', text: 'We refund duplicate or incorrect charges.' },
+  { id: 'our-failure', text: 'If we materially fail to deliver what you paid for, we give an appropriate refund, credit or campaign extension.' },
+  { id: 'event-cancelled', text: 'If you cancel your event, we stop advertising it. Cancelling an event does not automatically mean a refund.' },
+  { id: 'monthly-cancel', text: 'Cancelling a monthly package stops future charges. Your ad keeps running until the end of the period you already paid for.' },
+  { id: 'law', text: 'We honor any refund rights you have under applicable law and any written agreement we have with you.' },
+]
 
 export const CROSS_NETWORK_DISCOUNT = {
   percentOff: 15,
@@ -114,11 +138,11 @@ export const PRODUCTS: Product[] = [
     guideAnchor: 'regional-spotlight',
   },
   {
-    id: 'ffnm_regional_kb', legacyIds: ['regional_kb'], site: 'ffnm', name: 'Regional + Cultural KB',
+    id: 'ffnm_regional_kb', legacyIds: ['regional_kb'], site: 'ffnm', name: 'Regional + Food & Culture',
     tier: 'primary', billing: 'monthly', prices: { USD: 10900, CAD: 14900 },
     foundingEligible: true, coverage: 'regional', photos: 5,
     headline: 'Promote your business alongside Filipino food and culture.',
-    summary: 'Includes regional advertising plus sponsorship of one relevant existing cultural or food article.',
+    summary: 'Includes regional advertising plus sponsorship of one relevant existing Food & Culture article.',
     whoFor: 'Businesses known for a signature dish or tradition that want to be seen next to the story behind it.',
     guideAnchor: 'regional-kb',
   },
@@ -137,7 +161,7 @@ export const PRODUCTS: Product[] = [
     tier: 'sponsorship', billing: 'monthly', prices: { USD: 7900, CAD: 10900 },
     foundingEligible: false, coverage: 'article',
     headline: 'Sponsor a Food & Culture article.',
-    summary: 'A labeled sponsor position alongside one existing Cultural Knowledge Base article. No control over the article itself.',
+    summary: 'A labeled sponsor position alongside one existing Food & Culture article. No control over the article itself.',
     whoFor: 'Brands and businesses that want to support Filipino food heritage content.',
     guideAnchor: 'heritage-sponsor',
   },
@@ -151,11 +175,11 @@ export const PRODUCTS: Product[] = [
     guideAnchor: 'national-partner',
   },
   {
-    id: 'ffnm_national_partner_kb', legacyIds: ['national_kb'], site: 'ffnm', name: 'National Partner + Cultural KB',
+    id: 'ffnm_national_partner_kb', legacyIds: ['national_kb'], site: 'ffnm', name: 'National Partner + Food & Culture',
     tier: 'sponsorship', billing: 'custom', prices: { USD: null, CAD: null },
     foundingEligible: false, coverage: 'national',
     headline: 'National presence plus Food & Culture sponsorship.',
-    summary: 'A custom national campaign combined with Cultural Knowledge Base article sponsorship.',
+    summary: 'A custom national campaign combined with Food & Culture article sponsorship.',
     whoFor: 'National brands tied to Filipino food traditions.',
     guideAnchor: 'national-partner-kb',
   },
@@ -256,6 +280,13 @@ export function priceLabel(p: Product, currency: Currency = 'USD'): string {
   return `${p.priceFrom ? 'From ' : ''}${money(cents, currency)}${cadence(p)}`
 }
 
+/** Lowest standard and founding USD price among a site's three main packages. */
+export function startingPrices(site: Site): { standard: number; founding: number; cadence: string } {
+  const ps = primaryProducts(site).filter((p) => p.prices.USD != null)
+  const cheapest = ps.reduce((a, b) => ((b.prices.USD ?? 0) < (a.prices.USD ?? 0) ? b : a))
+  return { standard: cheapest.prices.USD as number, founding: foundingCents(cheapest, 'USD') ?? (cheapest.prices.USD as number), cadence: cadence(cheapest) }
+}
+
 // ── What each package includes (customer-facing matrices) ───────────────────
 
 export type MatrixRow = { label: string; values: Record<string, boolean | string> }
@@ -294,7 +325,7 @@ export const PLACEMENTS = {
   home_region: { name: 'Homepage: Across Your State or Province', body: 'A separate sponsored homepage position for regional advertisers, shown to visitors browsing their state or province. Not nationwide.' },
   regional_discovery: { name: 'Statewide or Province-wide Search & Discovery', body: 'Labeled sponsored sections on relevant state and discovery pages beyond the local area. Distant businesses and events never appear as ordinary nearby results.' },
   headliner_spot: { name: 'Top Homepage Spotlight', body: 'A dedicated premium FENM homepage position for Headliner events: one per country during overlapping dates.' },
-  kb_article: { name: 'Food & Culture Article Sponsorship', body: 'A labeled sponsor position next to one relevant Cultural Knowledge Base article. No control over the article itself.' },
+  kb_article: { name: 'Food & Culture Article Sponsorship', body: 'A labeled sponsor position next to one relevant Food & Culture article. No control over the article itself.' },
 } as const
 
 // ── Inventory and operations (configurable proposals, used from Release B) ──

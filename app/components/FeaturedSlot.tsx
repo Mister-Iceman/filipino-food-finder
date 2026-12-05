@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { adsCheckoutLive } from '../../lib/ads-availability'
+import { allSalesClosed } from '../../lib/advertising/availability'
 
 // The home page's Featured spot. There is no paid featured business yet, so it
 // shows an open "Your business here" card that links to Advertise, where the
@@ -8,7 +9,8 @@ import { adsCheckoutLive } from '../../lib/ads-availability'
 
 export default function FeaturedSlot() {
   // While paid ads are closed, the card invites questions instead of selling a plan.
-  const live = adsCheckoutLive()
+  // Both the env switch and the reviewed sales gate must be open.
+  const live = adsCheckoutLive() && !allSalesClosed()
   return (
     <section className="py-14 px-4 border-y border-gray-100" style={{ backgroundColor: '#FAFAF8' }} aria-label="Featured spot">
       <div className="max-w-2xl mx-auto">
@@ -32,10 +34,10 @@ export default function FeaturedSlot() {
             className="inline-block px-8 py-4 rounded-full font-bold text-white shadow-lg group-hover:brightness-110 transition-all text-base"
             style={{ backgroundColor: '#D4A017' }}
           >
-            {live ? 'See how it looks →' : 'See a sample →'}
+            {live ? 'See how it looks →' : 'Promote Your Business — Coming Soon'}
           </span>
           <p className="mt-3 text-sm font-medium" style={{ color: '#92400E' }}>
-            {live ? 'Founding rates 30% off · Limited spots · No contracts' : 'Opening soon · Nothing to buy yet'}
+            {live ? 'Founding rates 30% off · Limited spots · No contracts' : 'Founding rates for eligible advertisers · No payment or commitment required'}
           </p>
         </Link>
       </div>

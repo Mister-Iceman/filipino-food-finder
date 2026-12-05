@@ -25,7 +25,7 @@ export function sendToInterestForm(prefill: InterestPrefill) {
 function coverageText(p: Product): string {
   const r = LOCAL_RADIUS[p.site]
   switch (p.coverage) {
-    case 'local': return `Your city plus about ${r.miles} miles (${r.km} km) around it, in the same country`
+    case 'local': return `Your city plus about ${r.miles} miles around it, in the same country`
     case 'regional': return 'Local coverage plus your whole state or province'
     case 'national': return 'One country per campaign (US and Canada are separate)'
     case 'article': return 'One Food & Culture article'

@@ -117,3 +117,43 @@ test('FAQ covers the required topics and never says founding is for life', () =>
     assert.equal(new Set(f.map((x) => x.id)).size, f.length)
   }
 })
+
+test('founding window: 90 days, not started, close date derived only once it opens', () => {
+  assert.equal(pk.FOUNDING_PROMOTION.enrollmentWindowDays, 90)
+  assert.equal(pk.FOUNDING_PROMOTION.enrollmentOpens, null)
+  assert.equal(pk.foundingEnrollmentCloses(), null)
+  assert.equal(pk.foundingEnrollmentCloses('2027-01-01'), '2027-03-31')
+  assert.equal(pk.foundingEnrollmentCloses('not a date'), null)
+  assert.equal(pk.FOUNDING_PROMOTION.ffnmMonths, 12)
+  assert.equal(pk.FOUNDING_PROMOTION.stacksWithOtherDiscounts, false)
+})
+
+test('starting prices for the hero match the owner figures', () => {
+  assert.deepEqual(pk.startingPrices('ffnm'), { standard: 2900, founding: 2030, cadence: '/month' })
+  assert.deepEqual(pk.startingPrices('fenm'), { standard: 2500, founding: 1750, cadence: '/event' })
+  assert.equal(pk.money(2030), '$20.30')
+  assert.equal(pk.money(1750), '$17.50')
+})
+
+test('public rename keeps the internal id; CAD rates stay in config', () => {
+  const kb = pk.product('regional_kb')
+  assert.equal(kb.id, 'ffnm_regional_kb')
+  assert.equal(kb.name, 'Regional + Food & Culture')
+  for (const p of pk.PRODUCTS) assert.ok(!/Cultural KB/.test(p.name), p.id)
+  assert.equal(pk.product('ffnm_local_hero').prices.CAD, 3900)
+  assert.equal(pk.product('fenm_local_boost').prices.CAD, 3400)
+})
+
+test('refund policy has every owner point and the FAQ uses it on both sites', () => {
+  const ids = pk.REFUND_POLICY.map((r) => r.id)
+  for (const id of ['before-activation', 'after-activation', 'billing-errors', 'our-failure', 'event-cancelled', 'monthly-cancel', 'law']) assert.ok(ids.includes(id), id)
+  for (const site of ['ffnm', 'fenm']) {
+    const faq = fq.buildFaq(site)
+    const refunds = faq.find((f) => f.id === 'refunds')
+    assert.ok(refunds && refunds.a.includes('full refund'), site)
+    assert.ok(!faq.some((f) => /no refunds? (are|is) available|non-refundable/i.test(f.a)), site)
+    assert.ok(faq.find((f) => f.id === 'founding').a.includes('90 days'), site)
+  }
+  assert.ok(fq.buildFaq('fenm').find((f) => f.id === 'refunds').a.includes('cancel your event'))
+  assert.ok(!fq.buildFaq('ffnm').find((f) => f.id === 'refunds').a.includes('cancel your event'))
+})

@@ -12,6 +12,7 @@ export type AdTheme = {
   gold: string // sun gold
   surface: string // light section background
   tint: string // very light primary tint
+  privacyPath: string // this site's privacy policy page
 }
 
 export const FFNM_THEME: AdTheme = {
@@ -26,6 +27,7 @@ export const FFNM_THEME: AdTheme = {
   gold: '#FCD116',
   surface: '#FFF8EE',
   tint: '#EEF3FC',
+  privacyPath: '/privacy',
 }
 
 export const FENM_THEME: AdTheme = {
@@ -40,4 +42,5 @@ export const FENM_THEME: AdTheme = {
   gold: '#D4A017',
   surface: '#F8F6F2',
   tint: '#EEF2F8',
+  privacyPath: '/privacy-policy',
 }

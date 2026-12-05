@@ -13,7 +13,7 @@ function coverageLine(p: Product): string {
   return ''
 }
 
-/** The three main packages for one site, with founding and CAD prices. */
+/** The three main packages for one site, founding rate first. Canadian prices live in the Canada section. */
 export default function PackageCards({ theme }: { theme: AdTheme }) {
   const products = primaryProducts(theme.site)
   const matrix = theme.site === 'ffnm' ? FFNM_MATRIX : FENM_MATRIX
@@ -21,7 +21,6 @@ export default function PackageCards({ theme }: { theme: AdTheme }) {
     <div className="grid gap-5 md:grid-cols-3">
       {products.map((p) => {
         const founding = foundingCents(p, 'USD')
-        const foundingCad = foundingCents(p, 'CAD')
         const included = matrix.filter((row) => row.values[p.id] === true).map((row) => row.label)
         return (
           <article
@@ -34,28 +33,31 @@ export default function PackageCards({ theme }: { theme: AdTheme }) {
             <p className="mt-1 font-semibold text-gray-900">{p.headline}</p>
             <p className="mt-2 text-sm leading-relaxed text-gray-600">{p.summary}</p>
 
-            <div className="mt-5">
-              <p className="text-sm text-gray-500">Standard price</p>
-              <p className="text-3xl font-extrabold" style={{ color: theme.ink }}>
-                {money(p.prices.USD)}<span className="text-base font-semibold text-gray-500"> USD{cadence(p)}</span>
-              </p>
-              {founding != null && (
-                <p className="mt-1 text-sm">
-                  <span className="rounded px-1.5 py-0.5 font-bold" style={{ background: theme.tint, color: theme.primary }}>
-                    Founding rate {money(founding)} USD{cadence(p)}
-                  </span>
-                </p>
-              )}
-              <p className="mt-2 text-xs text-gray-500">
-                Canada (when available): {money(p.prices.CAD)} CAD{cadence(p)}
-                {foundingCad != null ? `, founding ${money(foundingCad)} CAD` : ''}. Prices exclude any applicable taxes.
-              </p>
-              {founding != null && (
-                <p className="mt-1 text-xs text-gray-500">
-                  {p.billing === 'monthly'
-                    ? `Founding rate lasts ${FOUNDING_PROMOTION.ffnmMonths} months of paid service, then ${money(p.prices.USD)}/month. Not a lifetime rate.`
-                    : 'Founding rate applies during the founding period. Not a lifetime rate.'}
-                </p>
+            <div className="mt-5 rounded-xl p-4" style={founding != null ? { background: theme.tint, border: `2px solid ${theme.primary}` } : { background: '#F9FAFB' }}>
+              {founding != null ? (
+                <>
+                  <p className="text-xs font-bold uppercase tracking-wide" style={{ color: theme.primary }}>Founding rate</p>
+                  <p className="text-4xl font-extrabold" style={{ color: theme.ink }}>
+                    {money(founding)}<span className="text-base font-semibold text-gray-600"> USD{cadence(p)}</span>
+                  </p>
+                  <p className="mt-1 text-sm text-gray-700">
+                    Standard price <span className="font-bold text-gray-900">{money(p.prices.USD)} USD{cadence(p)}</span>
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-gray-600">
+                    {p.billing === 'monthly'
+                      ? `${FOUNDING_PROMOTION.percentOff}% off for your first ${FOUNDING_PROMOTION.ffnmMonths} months of paid service when you enroll during the founding window, then ${money(p.prices.USD)}/month. Not a lifetime rate.`
+                      : `${FOUNDING_PROMOTION.percentOff}% off eligible events purchased during the founding window. Not a lifetime rate.`}
+                    {' '}Prices exclude any applicable taxes.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-gray-500">Standard price</p>
+                  <p className="text-3xl font-extrabold" style={{ color: theme.ink }}>
+                    {money(p.prices.USD)}<span className="text-base font-semibold text-gray-500"> USD{cadence(p)}</span>
+                  </p>
+                  <p className="mt-2 text-xs text-gray-500">Prices exclude any applicable taxes.</p>
+                </>
               )}
             </div>
 

@@ -6,7 +6,7 @@ import { getNetworkStats } from '../../lib/site-stats'
 export const revalidate = 3600 // hourly, so directory figures stay current
 
 const description =
-  'Simple monthly advertising for Filipino restaurants, bakeries, grocery stores and food trucks: Local Hero, Regional Spotlight and Regional + Cultural KB. Founding rates 30% off for your first 12 months. Enrollment opening soon.'
+  'Simple monthly advertising for Filipino restaurants, bakeries, grocery stores and food trucks: Local Hero, Regional Spotlight and Regional + Food & Culture. Founding rates 30% off for your first 12 months. Enrollment opening soon.'
 
 export const metadata: Metadata = {
   title: 'Advertise Your Filipino Food Business — Filipino Food Near Me',

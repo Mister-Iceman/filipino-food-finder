@@ -20,22 +20,16 @@ export default function ComparisonTable({ theme }: { theme: AdTheme }) {
           </tr>
         </thead>
         <tbody>
+          <tr className="border-b border-gray-100" style={{ background: theme.tint }}>
+            <th scope="row" className="px-4 py-3 font-semibold text-gray-900">Founding rate (USD, introductory)</th>
+            {products.map((p) => (
+              <td key={p.id} className="px-4 py-3 text-center text-base font-extrabold" style={{ color: theme.primary }}>{money(foundingCents(p, 'USD'))}{cadence(p)}</td>
+            ))}
+          </tr>
           <tr className="border-b border-gray-100">
             <th scope="row" className="px-4 py-3 font-semibold text-gray-900">Standard price (USD)</th>
             {products.map((p) => (
               <td key={p.id} className="px-4 py-3 text-center font-bold text-gray-900">{money(p.prices.USD)}{cadence(p)}</td>
-            ))}
-          </tr>
-          <tr className="border-b border-gray-100" style={{ background: theme.tint }}>
-            <th scope="row" className="px-4 py-3 font-semibold text-gray-900">Founding rate (USD, introductory)</th>
-            {products.map((p) => (
-              <td key={p.id} className="px-4 py-3 text-center font-bold" style={{ color: theme.primary }}>{money(foundingCents(p, 'USD'))}{cadence(p)}</td>
-            ))}
-          </tr>
-          <tr className="border-b border-gray-100">
-            <th scope="row" className="px-4 py-3 font-semibold text-gray-900">Canada (CAD, when available)</th>
-            {products.map((p) => (
-              <td key={p.id} className="px-4 py-3 text-center text-gray-700">{money(p.prices.CAD)}{cadence(p)}</td>
             ))}
           </tr>
           {matrix.map((row) => (

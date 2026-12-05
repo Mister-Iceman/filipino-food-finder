@@ -41,7 +41,7 @@ export default function CoverageMap({ theme }: { theme: AdTheme }) {
         <div>
           <dt className="font-bold" style={{ color: theme.ink }}>Local</dt>
           <dd className="text-sm leading-relaxed text-gray-700">
-            {`Your ${thing}'s city plus nearby areas within about ${r.miles} miles (${r.km} km in Canada), in the same country. People see local ads when they browse or search that area, even if they are searching from somewhere else.`}
+            {`Your ${thing}'s city plus nearby areas within about ${r.miles} miles, in the same country. People see local ads when they browse or search that area, even if they are searching from somewhere else.`}
           </dd>
         </div>
         <div>

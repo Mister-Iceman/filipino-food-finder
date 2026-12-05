@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import {
   COMMUNITY_DISCOUNT, CROSS_NETWORK_DISCOUNT, FENM_MATRIX, FFNM_MATRIX, FOUNDING_PROMOTION,
-  INVENTORY, LOCAL_RADIUS, OPERATIONS, PLACEMENTS, PRODUCTS,
+  INVENTORY, LOCAL_RADIUS, OPERATIONS, PLACEMENTS, PRODUCTS, REFUND_POLICY,
   cadence, foundingCents, money, primaryProducts, product, type Product,
 } from '@/lib/advertising/packages'
+import { FoundingBanner } from './AdvertiseLanding'
 import type { AdTheme } from './theme'
 
 function H2({ id, children, theme }: { id: string; children: React.ReactNode; theme: AdTheme }) {
@@ -13,21 +14,19 @@ function H2({ id, children, theme }: { id: string; children: React.ReactNode; th
 function priceLines(p: Product): string[] {
   if (p.prices.USD == null) return ['Custom quote, agreed before any payment']
   const f = foundingCents(p, 'USD')
-  const fc = foundingCents(p, 'CAD')
   const lines = [`Standard: ${p.priceFrom ? 'from ' : ''}${money(p.prices.USD)} USD${cadence(p)}`]
   if (f != null) {
     lines.push(p.billing === 'monthly'
-      ? `Founding rate: ${money(f)} USD${cadence(p)} for the first ${FOUNDING_PROMOTION.ffnmMonths} months of paid service, then ${money(p.prices.USD)} USD${cadence(p)}`
-      : `Founding rate: ${money(f)} USD${cadence(p)} during the founding period`)
+      ? `Founding rate: ${money(f)} USD${cadence(p)} for the first ${FOUNDING_PROMOTION.ffnmMonths} months of paid service if you enroll during the founding window, then ${money(p.prices.USD)} USD${cadence(p)}`
+      : `Founding rate: ${money(f)} USD${cadence(p)} on events purchased during the founding window`)
   }
-  lines.push(`Canada (when available): ${p.priceFrom ? 'from ' : ''}${money(p.prices.CAD)} CAD${cadence(p)}${fc != null ? `, founding ${money(fc)} CAD` : ''}`)
   return lines
 }
 
 function coverage(p: Product): string {
   const r = LOCAL_RADIUS[p.site]
   switch (p.coverage) {
-    case 'local': return `Local: the ${p.site === 'ffnm' ? 'business' : 'event'}'s city plus nearby areas within about ${r.miles} miles (${r.km} km in Canada), in the same country.`
+    case 'local': return `Local: the ${p.site === 'ffnm' ? 'business' : 'event'}'s city plus nearby areas within about ${r.miles} miles in the same country.`
     case 'regional': return 'Regional: local coverage plus the whole state or province, on designated regional positions.'
     case 'national': return p.site === 'fenm'
       ? 'Regional coverage plus eligibility for countrywide positions in one country, and the Top Homepage Spotlight.'
@@ -105,9 +104,7 @@ export default function AdvertiseGuide({ theme }: { theme: AdTheme }) {
           <p className="text-sm font-semibold"><Link href="/advertise" className="underline" style={{ color: theme.gold }}>Advertise</Link> / Guide</p>
           <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Advertising guide</h1>
           <p className="mt-3 max-w-2xl text-white/90">Everything about advertising on {theme.siteName} in one place: every package, price, position and policy, in plain English.</p>
-          <p className="mt-4 inline-block rounded-xl px-4 py-2 text-sm font-semibold" style={{ background: theme.gold, color: theme.ink }}>
-            Paid advertising enrollment is opening soon, in the United States first. Nothing can be bought yet.
-          </p>
+          <div className="mt-5"><FoundingBanner theme={theme} /></div>
         </div>
       </section>
 
@@ -120,7 +117,7 @@ export default function AdvertiseGuide({ theme }: { theme: AdTheme }) {
         </nav>
 
         <H2 id="products" theme={theme}>Every package and price</H2>
-        <p className="mt-2 text-gray-700">Prices are in US dollars, with Canadian prices shown for when Canada opens. Prices exclude any applicable taxes.</p>
+        <p className="mt-2 text-gray-700">Prices are in US dollars and exclude any applicable taxes. Planned Canadian prices are under <a href="#countries" className="underline" style={{ color: theme.primary }}>Country availability</a>. Paid enrollment has not opened yet, so these describe what each package will include.</p>
         <div className="mt-6 space-y-5">
           {mine.map((p) => <ProductBlock key={p.id} p={p} theme={theme} />)}
         </div>
@@ -129,15 +126,15 @@ export default function AdvertiseGuide({ theme }: { theme: AdTheme }) {
         <div className="mt-2 space-y-2 text-gray-700">
           <p>{FOUNDING_PROMOTION.percentOff}% off the standard price of the three main {ffnm ? 'monthly packages' : 'event packages'}.</p>
           {ffnm
-            ? <p>It applies to your first {FOUNDING_PROMOTION.ffnmMonths} months of paid service. After that, the standard price applies automatically. Cancelling and rejoining does not restart the {FOUNDING_PROMOTION.ffnmMonths} months.</p>
-            : <p>It applies to eligible events enrolled during the founding period. Each event is a separate one-time campaign.</p>}
+            ? <p>Enroll during the founding window and it applies to your first {FOUNDING_PROMOTION.ffnmMonths} months of paid service. After that, the standard price applies automatically. Cancelling and rejoining does not restart the {FOUNDING_PROMOTION.ffnmMonths} months.</p>
+            : <p>It applies to eligible event advertising purchased during the founding window. Each event is a separate one-time campaign.</p>}
           <p>Founding rates are introductory, not lifetime rates. They do not combine with other discounts, and they do not apply to {ffnm ? 'additional locations, Heritage Sponsor or custom sponsorships' : 'the community rate, Business Sponsor or custom sponsorships'}.</p>
-          <p>The founding period starts when paid enrollment opens. We&apos;ll announce its dates then.</p>
+          <p>The founding window lasts {FOUNDING_PROMOTION.enrollmentWindowDays} days and starts when paid enrollment opens. We&apos;ll announce its closing date then. Founding commitments already made to an advertiser in writing will be honored.</p>
         </div>
 
         <H2 id="coverage" theme={theme}>Geographic coverage</H2>
         <dl className="mt-3 space-y-3 text-gray-700">
-          <div><dt className="font-bold text-gray-900">Local</dt><dd>{`The ${ffnm ? 'business' : 'event'}'s city plus nearby areas within about ${r.miles} miles (${r.km} km in Canada), in the same country.`} {ffnm ? `Events use a wider ${LOCAL_RADIUS.fenm.miles}-mile area on ${theme.otherSiteName}.` : `People travel further for events, so this is wider than the ${LOCAL_RADIUS.ffnm.miles}-mile area used for food businesses.`}</dd></div>
+          <div><dt className="font-bold text-gray-900">Local</dt><dd>{`The ${ffnm ? 'business' : 'event'}'s city plus nearby areas within about ${r.miles} miles, in the same country.`} {ffnm ? `Events use a wider ${LOCAL_RADIUS.fenm.miles}-mile area on ${theme.otherSiteName}.` : `People travel further for events, so this is wider than the ${LOCAL_RADIUS.ffnm.miles}-mile area used for food businesses.`}</dd></div>
           <div><dt className="font-bold text-gray-900">Regional</dt><dd>Local coverage plus the whole state or province, on designated regional positions. Example: {ffnm ? 'a business' : 'an event'} in Glendale, California appears locally in Glendale and nearby communities, and in California-wide sponsored sections. A distant {ffnm ? 'business' : 'event'} is never shown as if it were nearby.</dd></div>
           <div><dt className="font-bold text-gray-900">National</dt><dd>One country per campaign. The United States and Canada are separate markets.</dd></div>
           <div><dt className="font-bold text-gray-900">How we decide where someone is browsing</dt><dd>First the place they search for or the page they are on, then a location they chose earlier, then their approximate area. We never need precise GPS, and distances are straight-line, not driving distances.</dd></div>
@@ -194,13 +191,13 @@ export default function AdvertiseGuide({ theme }: { theme: AdTheme }) {
         {ffnm && (
           <>
             <H2 id="additional-locations-info" theme={theme}>Additional locations</H2>
-            <p className="mt-2 text-gray-700">Each package includes one location. Each additional location of the same business is {money(extra.prices.USD)} USD/month ({money(extra.prices.CAD)} CAD) at the Local Hero level. Regional and Food &amp; Culture article benefits stay with the main location. See <a href="#additional-locations" className="underline" style={{ color: theme.primary }}>Additional featured location</a> above.</p>
+            <p className="mt-2 text-gray-700">Each package includes one location. Each additional location of the same business will be {money(extra.prices.USD)} USD/month at the Local Hero level. Regional and Food &amp; Culture article benefits stay with the main location. See <a href="#additional-locations" className="underline" style={{ color: theme.primary }}>Additional featured location</a> above.</p>
           </>
         )}
 
         <H2 id="community-info" theme={theme}>Community discount</H2>
         <div className="mt-2 space-y-2 text-gray-700">
-          <p>On {ffnm ? theme.otherSiteName : theme.siteName}, eligible organizations get {COMMUNITY_DISCOUNT.percentOff}% off Local Boost: {money(community.prices.USD)} USD ({money(community.prices.CAD)} CAD) per event, with exactly the same benefits.</p>
+          <p>On {ffnm ? theme.otherSiteName : theme.siteName}, eligible organizations will get {COMMUNITY_DISCOUNT.percentOff}% off Local Boost: {money(community.prices.USD)} USD per event, with exactly the same benefits.</p>
           <p>Eligible: registered nonprofits, churches and religious community organizations, school and university Filipino student organizations, and verified noncommercial cultural organizations. Charging admission to cover costs or raise funds is fine. Commercial promoters do not qualify. We check an official website or public registration during review. The community rate does not combine with founding rates.</p>
           {ffnm && <p>Food business packages do not have a community rate.</p>}
         </div>
@@ -223,12 +220,11 @@ export default function AdvertiseGuide({ theme }: { theme: AdTheme }) {
         </p>
 
         <H2 id="cancellation" theme={theme}>Cancellation and refunds</H2>
-        <div className="mt-2 space-y-2 text-gray-700">
-          {ffnm
-            ? <p>You can cancel a monthly package at any time. Your ad runs until the end of the month you already paid for and then stops. Your free listing stays.</p>
-            : <p>If your event is cancelled, tell us and we&apos;ll take the ad down. Your free event listing stays either way.</p>}
-          <p>Full advertiser terms, including refund conditions, will be published before paid enrollment opens. Nothing can be bought until then.</p>
-        </div>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-gray-700">
+          {REFUND_POLICY.filter((x) => !ffnm || x.id !== 'event-cancelled').map((x) => <li key={x.id}>{x.text}</li>)}
+          <li>Your free {ffnm ? 'business' : 'event'} listing stays either way.</li>
+        </ul>
+        <p className="mt-2 text-gray-700">Full advertiser terms will be published before paid enrollment opens. Nothing can be bought until then.</p>
 
         <H2 id="limitations" theme={theme}>What advertising does not do</H2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-gray-700">
@@ -242,7 +238,14 @@ export default function AdvertiseGuide({ theme }: { theme: AdTheme }) {
         <H2 id="countries" theme={theme}>Country availability</H2>
         <div className="mt-2 space-y-2 text-gray-700">
           <p>Paid advertising will open in the United States first. It is not yet available in Canada.</p>
-          <p>Canadian businesses and organizers can register their interest now, and we&apos;ll contact you when Canadian advertising opens. Canadian prices will be in CAD. Free listings in both countries continue as usual.</p>
+          <p>Canadian businesses and organizers can register their interest now, and we&apos;ll contact you when Canadian advertising opens. Free listings in both countries continue as usual.</p>
+          <p>Planned Canadian prices, in CAD and subject to change before Canada opens. Local coverage in Canada will be about {r.km} km.</p>
+          <ul className="list-disc space-y-1 pl-5">
+            {mine.filter((p) => p.prices.CAD != null).map((p) => {
+              const fc = foundingCents(p, 'CAD')
+              return <li key={p.id}><strong>{p.name}</strong>: {p.priceFrom ? 'from ' : ''}{money(p.prices.CAD)} CAD{cadence(p)}{fc != null ? `, founding ${money(fc)} CAD` : ''}</li>
+            })}
+          </ul>
         </div>
 
         <H2 id="other-site" theme={theme}>Advertising on {theme.otherSiteName}</H2>
