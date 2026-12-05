@@ -8,7 +8,7 @@ export default function ComparisonTable({ theme }: { theme: AdTheme }) {
   const products = primaryProducts(theme.site)
   const matrix = theme.site === 'ffnm' ? FFNM_MATRIX : FENM_MATRIX
   return (
-    <div className="max-w-full overflow-x-auto rounded-2xl bg-white shadow-sm" style={{ border: '1px solid #E5E7EB' }}>
+    <div className="relative max-w-full overflow-x-auto rounded-2xl bg-white shadow-sm" style={{ border: '1px solid #E5E7EB' }}>
       <table className="w-full min-w-[560px] text-left text-sm">
         <caption className="sr-only">Comparison of {theme.siteName} advertising packages</caption>
         <thead>

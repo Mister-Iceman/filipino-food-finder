@@ -64,7 +64,7 @@ export default function AdvertiseLanding({ theme, stats }: { theme: AdTheme; sta
     : [['packages', 'Packages'], ['coverage', 'Coverage'], ['placements', 'Where ads appear'], ['compare', 'Compare'], ['community', 'Community rate'], ['recommend', 'Find my package'], ['faq', 'FAQ'], ['register', 'Register interest']]
 
   return (
-    <main className="overflow-x-clip bg-white">
+    <main className="relative overflow-x-clip bg-white">
       {/* 1. Introduction */}
       <section className="relative overflow-hidden" style={{ background: `linear-gradient(135deg, ${theme.ink} 0%, ${theme.primary} 100%)` }}>
         <div className="mx-auto max-w-6xl px-4 py-16 text-white sm:py-20">
@@ -98,7 +98,7 @@ export default function AdvertiseLanding({ theme, stats }: { theme: AdTheme; sta
       </section>
 
       <nav aria-label="On this page" className="border-b border-gray-200 bg-white">
-        <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2 text-sm">
+        <ul className="relative mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2 text-sm">
           {nav.map(([id, label]) => (
             <li key={id}><a href={`#${id}`} className="block whitespace-nowrap rounded-lg px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-4">{label}</a></li>
           ))}
