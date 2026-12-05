@@ -73,6 +73,12 @@ function getUTMParams(): Record<string, string | null> {
 
 const TrackerContext = createContext<TrackerContextValue | null>(null)
 
+// Kept outside the component so a remount during the same page load (which
+// resets refs) can't count the same session or page view a second time.
+let sessionSent = false
+let lastPv: { path: string; at: number; step: number } | null = null
+const SAME_VIEW_MS = 3000
+
 export function useTracker(): TrackerContextValue {
   const ctx = useContext(TrackerContext)
   if (!ctx) throw new Error('useTracker must be used inside <FFNMTracker>')
@@ -105,8 +111,9 @@ export default function FFNMTracker({ children }: { children: ReactNode }) {
       sessionIdRef.current = uuid()
     }
 
-    if (!sessionStartedRef.current) {
+    if (!sessionStartedRef.current && !sessionSent) {
       sessionStartedRef.current = true
+      sessionSent = true
       const utm = getUTMParams()
       enqueueTracking({
         k: 'session',
@@ -156,6 +163,15 @@ export default function FFNMTracker({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!visitorIdRef.current || !sessionIdRef.current) return
 
+    // Same page already counted moments ago (tracker remounted): pick up its
+    // state instead of recording it again
+    if (!pagePathRef.current && lastPv && lastPv.path === pathname && Date.now() - lastPv.at < SAME_VIEW_MS) {
+      pagePathRef.current = pathname
+      pageStartRef.current = lastPv.at
+      stepRef.current = lastPv.step
+      return
+    }
+
     // On page navigation, flush exit data for the previous page
     if (pagePathRef.current && pagePathRef.current !== pathname) {
       const elapsed = Math.round((Date.now() - pageStartRef.current) / 1000)
@@ -188,6 +204,7 @@ export default function FFNMTracker({ children }: { children: ReactNode }) {
 
     const utm = getUTMParams()
     const currentStep = stepRef.current
+    lastPv = { path: pathname, at: pageStartRef.current, step: currentStep }
 
     // One item writes the page view and the journey step server-side
     enqueueTracking({

@@ -51,9 +51,16 @@ export function trackEvent(eventType: string, data: EventData = {}): void {
   }
 }
 
+// Outside any component, so a remount during the same page load can't send
+// the same page view twice
+let lastPageView: { page: string; at: number } | null = null
+
 export function trackPageView(): void {
   try {
     const page = window.location.pathname + window.location.search
+    const now = Date.now()
+    if (lastPageView && lastPageView.page === page && now - lastPageView.at < 3000) return
+    lastPageView = { page, at: now }
     const referrer = document.referrer || undefined
     trackEvent('page_view', { page, referrer })
   } catch {
