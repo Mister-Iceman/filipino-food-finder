@@ -30,11 +30,11 @@ export default function Navigation() {
   return (
     <nav className="bg-white shadow-md sticky top-0 z-50" role="navigation" aria-label="Main navigation">
       <div className="max-w-7xl mx-auto px-4">
-        <div className="flex justify-between items-center h-16 gap-3 2xl:gap-4">
+        <div className="flex justify-between items-center h-16 gap-2 2xl:gap-4">
           {/* Logo */}
           <Link
             href="/"
-            className="flex items-center space-x-2 font-bold text-xl text-gray-900 hover:text-red-600 transition-colors shrink-0 whitespace-nowrap"
+            className="flex items-center space-x-2 font-bold text-lg 2xl:text-xl text-gray-900 hover:text-red-600 transition-colors shrink-0 whitespace-nowrap"
             aria-label="Filipino Food Near Me - Home"
           >
             <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f1f5-1f1ed.svg" alt="Philippine flag" className="w-7 h-7" />
@@ -42,8 +42,8 @@ export default function Navigation() {
           </Link>
 
           {/* Desktop Menu */}
-          <div className="hidden xl:flex items-center gap-3 2xl:gap-4">
-            <ul className="flex space-x-3 2xl:space-x-4 list-none">
+          <div className="hidden xl:flex items-center gap-2 2xl:gap-4">
+            <ul className="flex space-x-2.5 2xl:space-x-4 list-none">
               {showPasko && (
                 <li>
                   <PaskoNavButton />
