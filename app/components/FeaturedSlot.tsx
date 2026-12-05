@@ -26,7 +26,7 @@ export default function FeaturedSlot() {
           <p className="text-gray-500 mb-6 max-w-md mx-auto">
             {live
               ? 'This spot goes to one featured Filipino food business at a time. See a sample of how your listing looks and pick a plan on the Advertise page.'
-              : 'This spot will go to one featured Filipino food business at a time. Featured listings are coming soon. See a sample of how one could look and ask us about it.'}
+              : 'This spot will go to one featured Filipino food business at a time. Paid advertising enrollment is opening soon. See how it could look and register your interest.'}
           </p>
           <span
             className="inline-block px-8 py-4 rounded-full font-bold text-white shadow-lg group-hover:brightness-110 transition-all text-base"
@@ -35,7 +35,7 @@ export default function FeaturedSlot() {
             {live ? 'See how it looks →' : 'See a sample →'}
           </span>
           <p className="mt-3 text-sm font-medium" style={{ color: '#92400E' }}>
-            {live ? '30% off for life · Limited spots · No contracts' : 'Coming soon · Nothing to buy yet'}
+            {live ? 'Founding rates 30% off · Limited spots · No contracts' : 'Opening soon · Nothing to buy yet'}
           </p>
         </Link>
       </div>

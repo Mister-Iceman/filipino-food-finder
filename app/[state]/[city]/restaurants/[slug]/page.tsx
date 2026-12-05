@@ -508,7 +508,7 @@ export default async function ListingPage({ params }: { params: Params }) {
               This listing was added by the FilAm Network community. Claim it to add photos, update your details, respond to visitors, and get featured to thousands of Filipino-Americans actively searching for businesses like yours.
             </p>
             <p className="text-sm text-amber-700 font-medium mb-6">
-              Verified listings get 3x more visibility in our directory.
+              Keep your hours, photos and links up to date.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a href={`/claim-listing/${slug}`} className="inline-block px-6 py-3 bg-amber-500 hover:bg-amber-400 text-white font-bold rounded-full transition-all hover:scale-105">

@@ -37,7 +37,7 @@ async function sendConfirmationEmail(contactEmail: string, contactName: string) 
             <p style="font-size:13px;font-weight:700;letter-spacing:0.05em;color:#92345A;text-transform:uppercase;margin:0 0 16px 0;">FilipinoFoodNearMe.org</p>
             <h1 style="font-size:22px;font-weight:700;color:#111827;margin:0 0 16px 0;">We received your ad submission! 🎉</h1>
             <p style="font-size:15px;color:#374151;line-height:1.6;margin:0 0 16px 0;">
-              Hi ${contactName}, thank you for submitting your featured ad! Your Founding Advertiser rate is locked in.
+              Hi ${contactName}, thank you for submitting your featured ad! Thank you for being a founding advertiser.
             </p>
             <p style="font-size:15px;color:#374151;line-height:1.6;margin:0 0 16px 0;">
               We'll review your submission and go live within 1 business day. You'll receive a confirmation email when your ad is live.

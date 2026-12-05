@@ -6,13 +6,13 @@ const ADVERTISE_URL = 'https://filipinofoodnearme.org/advertise'
 
 const OUTREACH_TEMPLATE = `Hey [name] 👋
 
-We'd love to feature [Business Name] on FilipinoFoodNearMe.org — a Filipino food directory with 1,237+ listings nationwide across the U.S.
+We'd love to feature [Business Name] on FilipinoFoodNearMe.org — a Filipino food directory with 1,200+ listings nationwide across the U.S.
 
-Check out our quick page showing exactly how it works, what your featured ad looks like, and our current Founding Advertiser pricing (30% off, locked in for life):
+Check out our quick page showing exactly how it works, where your ad would appear, and our Founding Advertiser rates (30% off your first 12 months). Paid enrollment is opening soon, and you can register your interest there:
 
 filipinofoodnearme.org/advertise
 
-Takes 5 minutes to set up, no commitment, no sales call needed. Salamat! 🙏`
+Registering takes a minute, costs nothing and commits you to nothing. Salamat! 🙏`
 
 export default function OutreachTools() {
   const [linkCopied, setLinkCopied] = useState(false)

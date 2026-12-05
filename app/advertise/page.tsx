@@ -1,18 +1,20 @@
 import type { Metadata } from 'next'
-import AdvertiseWizard from '../components/advertise/AdvertiseWizard'
+import AdvertiseLanding from '../components/advertising/AdvertiseLanding'
+import { FFNM_THEME } from '../components/advertising/theme'
 import { getNetworkStats } from '../../lib/site-stats'
-import { adsCheckoutLive } from '../../lib/ads-availability'
 
-export const revalidate = 3600 // hourly, so network figures stay current
+export const revalidate = 3600 // hourly, so directory figures stay current
+
+const description =
+  'Simple monthly advertising for Filipino restaurants, bakeries, grocery stores and food trucks: Local Hero, Regional Spotlight and Regional + Cultural KB. Founding rates 30% off for your first 12 months. Enrollment opening soon.'
 
 export const metadata: Metadata = {
-  title: 'Advertise With Us — FilipinoFoodNearMe.org',
-  description:
-    'Feature your Filipino food business or event to a growing community across the U.S. Founding Advertiser pricing — 30% off, locked in for life.',
+  title: 'Advertise Your Filipino Food Business — Filipino Food Near Me',
+  description,
+  alternates: { canonical: '/advertise' },
   openGraph: {
-    title: 'Advertise With Us — FilipinoFoodNearMe.org',
-    description:
-      'Feature your Filipino food business or event to a growing community across the U.S. Founding Advertiser pricing — 30% off, locked in for life.',
+    title: 'Advertise Your Filipino Food Business — Filipino Food Near Me',
+    description,
     siteName: 'Filipino Food Near Me',
     locale: 'en_US',
     type: 'website',
@@ -20,6 +22,6 @@ export const metadata: Metadata = {
 }
 
 export default async function AdvertisePage() {
-  const stats = await getNetworkStats()
-  return <AdvertiseWizard stats={stats} checkoutLive={adsCheckoutLive()} />
+  const stats = await getNetworkStats().catch(() => null)
+  return <AdvertiseLanding theme={FFNM_THEME} stats={stats} />
 }

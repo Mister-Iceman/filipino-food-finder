@@ -37,7 +37,7 @@ export default async function AdvertiseSuccessPage({ searchParams }: Props) {
         <h1 className="text-3xl font-bold text-gray-900 mb-2">You're in! 🎉</h1>
         <p className="text-lg text-gray-700 mb-2">Your ad submission has been received.</p>
         <p className="text-base font-semibold mb-6" style={{ color: '#D1880D' }}>
-          Your Founding Advertiser rate is locked in.
+          Thank you for being a founding advertiser.
         </p>
 
         <div className="bg-purple-50 rounded-xl p-5 mb-6 text-left">

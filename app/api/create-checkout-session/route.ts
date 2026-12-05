@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { adsCheckoutLive } from '../../../lib/ads-availability'
+import { canPurchase } from '../../../lib/advertising/availability'
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { PACKAGES, calculateOrderTotal } from '../../../lib/ad-packages'
@@ -16,6 +17,17 @@ function toSlug(name: string) {
 }
 
 export async function POST(request: NextRequest) {
+  // Release A server-side sales gate (lib/advertising/availability). The old
+  // wizard packages are retired and no new product is open, so this refuses
+  // every request whatever environment variables say.
+  const gate = canPurchase({
+    productId: 'legacy_wizard_checkout',
+    market: 'US',
+    visitorCountry: request.headers.get('x-vercel-ip-country'),
+  })
+  if (!gate.ok) {
+    return NextResponse.json({ error: gate.message, code: gate.code }, { status: 403 })
+  }
   // Paid advertising is closed until fulfillment exists (lib/ads-availability).
   if (!adsCheckoutLive()) {
     return NextResponse.json(
