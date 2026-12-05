@@ -130,7 +130,7 @@ export default function FFNMTracker({ children }: { children: ReactNode }) {
         page_count: stepRef.current,
         ended: true,
       })
-      flushTracking()
+      flushTracking(true)
     }
 
     window.addEventListener('pagehide', handleUnload)
@@ -204,6 +204,10 @@ export default function FFNMTracker({ children }: { children: ReactNode }) {
       screen_height: window.screen.height,
       step_number: currentStep,
     })
+    // Send the page view (and, on first load, the session) right away rather
+    // than waiting on the batch timer, so a visit is counted even if the timer
+    // is delayed or the visitor leaves quickly.
+    flushTracking()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 
@@ -234,7 +238,7 @@ export default function FFNMTracker({ children }: { children: ReactNode }) {
       ...ids(),
       listing_id: params.listing_id != null ? String(params.listing_id) : null,
     })
-    flushTracking()
+    flushTracking(true)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
