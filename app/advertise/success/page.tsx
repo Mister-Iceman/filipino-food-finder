@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import Stripe from 'stripe'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
@@ -11,15 +12,21 @@ export default async function AdvertiseSuccessPage({ searchParams }: Props) {
   const { session_id } = await searchParams
 
   let customerEmail = ''
+  let paid = false
 
   if (session_id) {
     try {
       const session = await stripe.checkout.sessions.retrieve(session_id)
       customerEmail = session.customer_email || ''
+      paid = session.payment_status === 'paid' || session.payment_status === 'no_payment_required'
     } catch {
-      // session retrieval failed — still show success page
+      // session retrieval failed
     }
   }
+
+  // This page is only for completed past purchases. New paid purchases are
+  // disabled, so anyone else is sent to the current Advertise page.
+  if (!paid) redirect('/advertise/')
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white flex items-center justify-center px-4 py-16">

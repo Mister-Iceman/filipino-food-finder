@@ -347,3 +347,18 @@ export const OPERATIONS = {
   renewalReminderDays: 5,
   viewableImpressionRule: 'At least 50% of the ad visible for one continuous second',
 } as const
+
+/** Customer experience principle (owner wording, Dec 5, 2026). */
+export const CUSTOMER_PRINCIPLE =
+  "Choose your package. Show us what you're promoting. See exactly where it will appear. Approve it. Pay. We handle the rest."
+
+/** Advertiser workflow, in order (owner wording, Dec 5, 2026). */
+export const APPROVAL_WORKFLOW = [
+  'You select a package and submit your photos, description and links.',
+  'Our system generates previews of your ad in each position it will appear.',
+  'We review and approve the submitted advertisement.',
+  'You approve the final preview.',
+  'You pay securely.',
+  'Your campaign starts on the agreed schedule.',
+  'Our system manages delivery and reporting.',
+] as const

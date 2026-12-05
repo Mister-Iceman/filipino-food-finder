@@ -196,7 +196,7 @@ export default function InterestForm({ theme }: { theme: AdTheme }) {
         {status.kind === 'sending' ? 'Sending…' : 'Get notified when advertising opens'}
       </button>
       <p className="mt-3 text-xs leading-relaxed text-gray-500">
-        We use these details only to reply to you and to email you about advertising on {theme.siteName} and {theme.otherSiteName}. See our <a href={theme.privacyPath} className="underline">Privacy Policy</a>.
+        We keep your registration securely and use it only to reply to you and to email you about advertising on {theme.siteName} and {theme.otherSiteName}. Reply &ldquo;unsubscribe&rdquo; to any of our emails and we&apos;ll stop. See our <a href={theme.privacyPath} className="underline">Privacy Policy</a>.
       </p>
     </form>
   )

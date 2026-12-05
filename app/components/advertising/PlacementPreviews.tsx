@@ -57,11 +57,11 @@ function Photo({ i, site, className = '' }: { i: number; site: AdTheme['site']; 
 function AdCard({ theme, i = 0, label, compact = false, wide = false }: { theme: AdTheme; i?: number; label?: string; compact?: boolean; wide?: boolean }) {
   const food = theme.site === 'ffnm'
   const names = food
-    ? ["Lola Nena's Kitchen", 'Ube Bliss Bakeshop', 'Kusina sa Kanto']
-    : ['Fiesta sa Parke', 'Sinulog Night Dance', 'Parol Lantern Workshop']
+    ? ["Lola Nena's Kitchen", 'Ube Bliss Bakeshop', 'Kusina sa Kanto', 'Silog Station', 'Bahay Kubo Grill']
+    : ['Fiesta sa Parke', 'Sinulog Night Dance', 'Parol Lantern Workshop', 'Kapwa Film Night', 'Barrio Fiesta Market']
   const lines = food
-    ? ['Filipino comfort food · Glendale, CA', 'Ube pastries · Daly City, CA', 'Silog all day · San Diego, CA']
-    : ['Sat, Jun 13 · Glendale, CA', 'Fri, Jul 10 · Daly City, CA', 'Sun, Dec 6 · San Diego, CA']
+    ? ['Filipino comfort food · Glendale, CA', 'Ube pastries · Burbank, CA', 'Kamayan dinners · Pasadena, CA', 'Silog all day · San Diego, CA', 'Grilled favorites · Sacramento, CA']
+    : ['Sat, Jun 13 · Glendale, CA', 'Fri, Jul 10 · Burbank, CA', 'Sun, Aug 2 · Pasadena, CA', 'Sun, Dec 6 · San Diego, CA', 'Sat, Sep 19 · Sacramento, CA']
   return (
     <div
       className={`rounded-xl bg-white p-2 shadow-sm ${wide ? 'flex gap-3' : ''}`}
@@ -73,8 +73,8 @@ function AdCard({ theme, i = 0, label, compact = false, wide = false }: { theme:
           <Sponsored theme={theme} />
           <span className="text-[10px] text-gray-500">Sample</span>
         </div>
-        <p className="mt-0.5 text-xs font-bold text-gray-900">{names[i % 3]}</p>
-        <p className="text-[10px] text-gray-500">{lines[i % 3]}</p>
+        <p className="mt-0.5 text-xs font-bold text-gray-900">{names[i % 5]}</p>
+        <p className="text-[10px] text-gray-500">{lines[i % 5]}</p>
         {label && <p className="mt-0.5 text-[10px] font-semibold" style={{ color: theme.accent }}>{label}</p>}
       </div>
     </div>
@@ -127,8 +127,8 @@ function SceneBody({ scene, theme, mobile }: { scene: Layout; theme: AdTheme; mo
             <SectionLabel theme={theme}>Sponsored across California</SectionLabel>
             <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${mobile ? 1 : 3}, minmax(0,1fr))` }}>
               <AdCard theme={theme} i={1} label="Your ad here" compact />
-              {!mobile && <AdCard theme={theme} i={2} compact />}
               {!mobile && <AdCard theme={theme} i={3} compact />}
+              {!mobile && <AdCard theme={theme} i={4} compact />}
             </div>
           </div>
           <Organic n={2} cols={cols} />
@@ -172,7 +172,7 @@ function SceneBody({ scene, theme, mobile }: { scene: Layout; theme: AdTheme; mo
           <div className="my-3 rounded-lg p-2" style={{ background: theme.tint }}>
             <SectionLabel theme={theme}>Sponsored statewide · not necessarily near you</SectionLabel>
             <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))` }}>
-              <AdCard theme={theme} i={1} label="Your ad here" />
+              <AdCard theme={theme} i={3} label="Your ad here" />
               {!mobile && <AdCard theme={theme} i={4} />}
             </div>
           </div>

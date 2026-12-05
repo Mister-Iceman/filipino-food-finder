@@ -1,19 +1,47 @@
 /**
  * Server-only handler for advertising interest registrations (Release A).
  *
- * Email-first by design: a registration sends one notice to the site's admin
- * inbox and one confirmation to the person who registered. It reads nothing
- * from and writes nothing to the database, so it adds no anonymous database
- * access. No payment, account or commitment is created.
+ * A registration is stored in ad_interest_registrations (server-only table:
+ * RLS on, no policies, no anon or signed-in access), sends one notice to the
+ * site's admin inbox and one confirmation to the person who registered.
+ * No payment, account or commitment is created.
  *
  * Abuse protection: strict validation and length limits, a hidden honeypot
- * field, a minimum fill time, a per-IP in-memory rate limit, and HTML
- * escaping of every value placed in an email. The confirmation email sent to
- * the address typed in carries no free text from the form, so the form can't
- * be used to send arbitrary messages from our domain. The visitor's IP address is
- * used only for rate limiting and is never stored or emailed.
+ * field, a minimum fill time, a persistent database rate limit per hashed IP
+ * (5 per hour, 10 per day, shared by every server instance, with an
+ * in-memory fallback if the database can't be reached), and HTML escaping of
+ * every value placed in an email. The confirmation email sent to the address
+ * typed in carries no free text from the form, so the form can't be used to
+ * send arbitrary messages from our domain. The visitor's IP address is only
+ * kept as a salted one-way hash for two days, for rate limiting, and is never
+ * emailed.
  */
+import { createHash } from 'node:crypto'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { PRODUCTS, type Site } from './packages'
+
+function db(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !key) return null
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
+}
+
+function ipHash(ip: string): string {
+  const salt = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? 'local').slice(-24)
+  return createHash('sha256').update(`ad-interest|${salt}|${ip}`).digest('hex')
+}
+
+/** Persistent limit; falls back to the in-memory limit if the database is unavailable. */
+async function overLimit(client: SupabaseClient | null, ip: string): Promise<boolean> {
+  if (client) {
+    try {
+      const { data, error } = await client.rpc('ad_interest_rate_check', { p_ip_hash: ipHash(ip) })
+      if (!error && typeof data === 'boolean') return data
+    } catch { /* fall through */ }
+  }
+  return rateLimited(ip)
+}
 
 const SITE_INFO: Record<Site, { name: string; domain: string; brand: string; adminDefault: string }> = {
   ffnm: { name: 'Filipino Food Near Me', domain: 'filipinofoodnearme.org', brand: '#0038A8', adminDefault: 'hello@filipinofoodnearme.org' },
@@ -86,7 +114,8 @@ function row(label: string, value: string): string {
 export async function handleInterest(req: Request, site: Site): Promise<Response> {
   const info = SITE_INFO[site]
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown'
-  if (rateLimited(ip)) return json({ ok: false, error: 'Too many registrations from this connection. Please try again later.' }, 429)
+  const client = db()
+  if (await overLimit(client, ip)) return json({ ok: false, error: 'Too many registrations from this connection. Please try again later.' }, 429)
 
   const len = Number(req.headers.get('content-length') ?? '0')
   if (len > 16_000) return json({ ok: false, error: 'That registration is too long.' }, 413)
@@ -152,12 +181,25 @@ export async function handleInterest(req: Request, site: Site): Promise<Response
   <p style="margin:0 0 12px">We received your interest in advertising on ${esc(siteLabel === 'Both websites' ? 'Filipino Food Near Me and Filipino Events Near Me' : siteLabel)}.</p>
   <p style="margin:0 0 12px">Paid advertising enrollment is opening soon${market === 'CA' ? ' in the United States, and later in Canada' : ''}. We'll email you when it opens. Nothing has been charged and you haven't committed to anything.</p>
   <p style="margin:0 0 12px">Package noted: <strong>${esc(pkgName)}</strong>. You can change your mind at any time.</p>
-  <p style="margin:0">Questions? Just reply to this email.</p>
+  <p style="margin:0">Questions? Just reply to this email. Don't want to hear from us about advertising? Reply with "unsubscribe" and we'll remove you.</p>
   <p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #E5E7EB;color:#6B7280;font-size:12px">${esc(info.name)} · ${esc(info.domain)}</p>
   </div></div>`
 
   const adminOk = await brevo(adminTo, `[Ad interest] ${organization} – ${pkgName} (${market})`, adminHtml, { email, name })
-  if (!adminOk) {
+
+  let stored = false
+  if (client) {
+    try {
+      const { error } = await client.from('ad_interest_registrations').insert({
+        site, name, email, organization, website: website || null, market, region: region || null, city: city || null,
+        interested_in: sites, package: pkg, location_count: count, community_rate: community, message: message || null,
+        email_notified: adminOk,
+      })
+      stored = !error
+    } catch { stored = false }
+  }
+
+  if (!adminOk && !stored) {
     return json({ ok: false, error: 'We could not send your registration just now. Please try again in a few minutes.' }, 502)
   }
   await brevo(email, `We received your advertising interest – ${info.name}`, replyHtml, { email: adminTo, name: info.name })

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import {
+  APPROVAL_WORKFLOW, CUSTOMER_PRINCIPLE,
   COMMUNITY_DISCOUNT, CROSS_NETWORK_DISCOUNT, FOUNDING_PROMOTION, LOCAL_RADIUS, PRODUCTS, REFUND_POLICY,
   cadence, foundingCents, money, primaryProducts, product, startingPrices,
 } from '@/lib/advertising/packages'
@@ -65,8 +66,8 @@ export default function AdvertiseLanding({ theme, stats }: { theme: AdTheme; sta
   const unit = start.cadence
 
   const nav = ffnm
-    ? [['packages', 'Packages'], ['coverage', 'Coverage'], ['placements', 'Where ads appear'], ['compare', 'Compare'], ['recommend', 'Find my package'], ['faq', 'FAQ'], ['canada', 'Canada'], ['register', 'Register interest']]
-    : [['packages', 'Packages'], ['coverage', 'Coverage'], ['placements', 'Where ads appear'], ['compare', 'Compare'], ['community', 'Community rate'], ['recommend', 'Find my package'], ['faq', 'FAQ'], ['canada', 'Canada'], ['register', 'Register interest']]
+    ? [['packages', 'Packages'], ['how', 'How it works'], ['coverage', 'Coverage'], ['placements', 'Where ads appear'], ['compare', 'Compare'], ['recommend', 'Find my package'], ['faq', 'FAQ'], ['canada', 'Canada'], ['register', 'Register interest']]
+    : [['packages', 'Packages'], ['how', 'How it works'], ['coverage', 'Coverage'], ['placements', 'Where ads appear'], ['compare', 'Compare'], ['community', 'Community rate'], ['recommend', 'Find my package'], ['faq', 'FAQ'], ['canada', 'Canada'], ['register', 'Register interest']]
 
   return (
     <main className="relative overflow-x-clip bg-white">
@@ -130,6 +131,19 @@ export default function AdvertiseLanding({ theme, stats }: { theme: AdTheme; sta
         <p className="mt-6 text-sm text-gray-600">
           Free listings stay free. Advertising never changes your normal ranking, community ratings or our editorial picks, and every ad will be labeled Sponsored. Canadian prices are in the <a href="#canada" className="font-semibold underline" style={{ color: theme.primary }}>Canada</a> section.
         </p>
+      </Section>
+
+      {/* How it works (owner workflow, Dec 5, 2026) */}
+      <Section id="how" tinted theme={theme} title="How it works" intro={CUSTOMER_PRINCIPLE}>
+        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {APPROVAL_WORKFLOW.map((step, k) => (
+            <li key={k} className="flex gap-3 rounded-2xl bg-white p-4 text-sm text-gray-700 shadow-sm" style={{ border: '1px solid #E5E7EB' }}>
+              <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold" style={{ background: theme.gold, color: theme.ink }}>{k + 1}</span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 text-sm text-gray-600">You are never charged before your ad is approved and you approve the final preview. Paid enrollment has not opened yet; register your interest below and we will email you when it does.</p>
       </Section>
 
       {/* 3. Founding advertiser promotion */}
@@ -326,11 +340,12 @@ export default function AdvertiseLanding({ theme, stats }: { theme: AdTheme; sta
               <p className="font-bold" style={{ color: theme.ink }}>What happens next</p>
               <ol className="mt-2 list-decimal space-y-1 pl-5">
                 <li>We email you when paid enrollment opens.</li>
-                <li>You send photos, a short description and links.</li>
-                <li>You approve a preview of your ad.</li>
-                <li>We review it, then you pay securely and it goes live.</li>
-                <li>If you cancel before it starts, you get a full refund.</li>
+                <li>You choose your package and send photos, a short description and links.</li>
+                <li>You see previews of where your ad will appear. We review and approve it.</li>
+                <li>You approve the final preview, then pay securely.</li>
+                <li>Your campaign starts on schedule, and we handle delivery and reporting.</li>
               </ol>
+              <p className="mt-2">If you cancel before your campaign starts, you get a full refund.</p>
             </div>
             <div className="rounded-2xl p-5" style={{ background: '#F3F4F6' }}>
               <p className="font-bold text-gray-900">United States first</p>

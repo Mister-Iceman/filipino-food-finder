@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import {
+  APPROVAL_WORKFLOW, CUSTOMER_PRINCIPLE,
   COMMUNITY_DISCOUNT, CROSS_NETWORK_DISCOUNT, FENM_MATRIX, FFNM_MATRIX, FOUNDING_PROMOTION,
   INVENTORY, LOCAL_RADIUS, OPERATIONS, PLACEMENTS, PRODUCTS, REFUND_POLICY,
   cadence, foundingCents, money, primaryProducts, product, type Product,
@@ -178,15 +179,11 @@ export default function AdvertiseGuide({ theme }: { theme: AdTheme }) {
         <p className="mt-2 text-gray-700">You don&apos;t need a designer. We build the ad from our design and you approve a preview first. Custom graphic design, social media posts, newsletter mentions and paid articles are not included.</p>
 
         <H2 id="process" theme={theme}>Approval and payment</H2>
+        <p className="mt-2 font-semibold text-gray-900">{CUSTOMER_PRINCIPLE}</p>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-gray-700">
-          <li>Choose a package, or use the recommender on the Advertise page.</li>
-          <li>Send your photos, description and links.</li>
-          <li>See a preview of your ad in each position it will appear.</li>
-          <li>We review the ad and your eligibility. You approve the final preview or send one set of changes.</li>
-          <li>After final approval, you get a secure payment link.</li>
-          <li>Your campaign starts on the confirmed date once payment is confirmed.</li>
+          {APPROVAL_WORKFLOW.map((step, k) => <li key={k}>{step}</li>)}
         </ol>
-        <p className="mt-2 text-gray-700">You are never charged before your ad is approved. If it isn&apos;t approved, you aren&apos;t charged and we tell you why. An approved ad held for payment is reserved for {OPERATIONS.approvedReservationHours} hours.</p>
+        <p className="mt-2 text-gray-700">Not sure which package fits? Use the recommender on the Advertise page. When you review the final preview, you can approve it or send one set of changes. You are never charged before your ad is approved. If it isn&apos;t approved, you aren&apos;t charged and we tell you why. An approved ad held for payment is reserved for {OPERATIONS.approvedReservationHours} hours.</p>
 
         {ffnm && (
           <>
