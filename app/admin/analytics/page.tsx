@@ -2,7 +2,6 @@
 
 import { adminLogin } from '@/lib/adminClient'
 import { useState, useEffect, useCallback } from 'react'
-import { createClient } from '@supabase/supabase-js'
 
 
 const DISH_NAMES = [
@@ -499,11 +498,6 @@ export default function AnalyticsDashboard() {
   const [fp, setFp] = useState<Record<string, any> | null>(null)
   const [fpLoading, setFpLoading] = useState(false)
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  )
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     if (await adminLogin(password)) setIsAuthenticated(true)
@@ -541,22 +535,18 @@ export default function AnalyticsDashboard() {
     setLoading(true)
     try {
       const start = dateRangeStart(dateRange)
-      let q = supabase.from('analytics_events').select('*').order('created_at', { ascending: false }).limit(50000)
-      if (start) q = q.gte('created_at', start.toISOString())
-      const { data } = await q
-      setEvents(data ?? [])
+      const params = new URLSearchParams({ limit: '50000' })
+      if (start) params.set('since', start.toISOString())
+      const res = await fetch(`/api/admin/analytics-events?${params}`, { cache: 'no-store' })
+      if (res.ok) setEvents(((await res.json()).events ?? []) as AnalyticsEvent[])
     } catch { /* fail silently */ }
     setLoading(false)
   }, [dateRange])
 
   const loadLiveEvents = useCallback(async () => {
     try {
-      const { data } = await supabase
-        .from('analytics_events')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(50)
-      setLiveEvents(data ?? [])
+      const res = await fetch('/api/admin/analytics-events?limit=50', { cache: 'no-store' })
+      if (res.ok) setLiveEvents(((await res.json()).events ?? []) as AnalyticsEvent[])
     } catch { /* fail silently */ }
   }, [])
 
