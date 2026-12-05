@@ -292,7 +292,7 @@ export const FENM_MATRIX: MatrixRow[] = [
 export const PLACEMENTS = {
   home_near_you: { name: 'Homepage: Near You', body: 'A sponsored section on the homepage showing ads relevant to where the visitor is browsing.' },
   home_region: { name: 'Homepage: Across Your State or Province', body: 'A separate sponsored homepage position for regional advertisers, shown to visitors browsing their state or province. Not nationwide.' },
-  regional_discovery: { name: 'Statewide or Province-wide Search & Discovery', body: 'Labeled sponsored sections on relevant state and discovery pages beyond the local area. Distant businesses never appear as ordinary nearby results.' },
+  regional_discovery: { name: 'Statewide or Province-wide Search & Discovery', body: 'Labeled sponsored sections on relevant state and discovery pages beyond the local area. Distant businesses and events never appear as ordinary nearby results.' },
   headliner_spot: { name: 'Top Homepage Spotlight', body: 'A dedicated premium FENM homepage position for Headliner events: one per country during overlapping dates.' },
   kb_article: { name: 'Food & Culture Article Sponsorship', body: 'A labeled sponsor position next to one relevant Cultural Knowledge Base article. No control over the article itself.' },
 } as const

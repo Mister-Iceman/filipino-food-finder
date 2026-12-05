@@ -47,7 +47,7 @@ export default function CoverageMap({ theme }: { theme: AdTheme }) {
         <div>
           <dt className="font-bold" style={{ color: theme.ink }}>Regional</dt>
           <dd className="text-sm leading-relaxed text-gray-700">
-            {`Local coverage plus your whole state or province, on designated regional positions. Example: a ${thing} in Glendale, California appears locally in Glendale and nearby communities, and in California-wide sponsored sections. Regional ads are labeled as statewide, so they never pretend to be nearby.`}
+            {`Local coverage plus your whole state or province, on designated regional positions. Example: ${thing === 'event' ? 'an' : 'a'} ${thing} in Glendale, California appears locally in Glendale and nearby communities, and in California-wide sponsored sections. Regional ads are labeled as statewide, so they never pretend to be nearby.`}
           </dd>
         </div>
         <div>

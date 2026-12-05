@@ -64,7 +64,7 @@ export default function AdvertiseLanding({ theme, stats }: { theme: AdTheme; sta
     : [['packages', 'Packages'], ['coverage', 'Coverage'], ['placements', 'Where ads appear'], ['compare', 'Compare'], ['community', 'Community rate'], ['recommend', 'Find my package'], ['faq', 'FAQ'], ['register', 'Register interest']]
 
   return (
-    <main className="bg-white">
+    <main className="overflow-x-clip bg-white">
       {/* 1. Introduction */}
       <section className="relative overflow-hidden" style={{ background: `linear-gradient(135deg, ${theme.ink} 0%, ${theme.primary} 100%)` }}>
         <div className="mx-auto max-w-6xl px-4 py-16 text-white sm:py-20">
@@ -148,7 +148,7 @@ export default function AdvertiseLanding({ theme, stats }: { theme: AdTheme; sta
 
       {/* 5. Placement examples */}
       <Section id="placements" tinted theme={theme} title="See exactly where your ad appears"
-        intro="Pick a placement and switch between computer and phone views. These are illustrations with made-up businesses, so you can see the positions before enrollment opens.">
+        intro="Pick a placement and switch between computer and phone views. These are illustrations with made-up examples, so you can see the positions before enrollment opens.">
         <PlacementPreviews theme={theme} />
       </Section>
 
