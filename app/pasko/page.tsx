@@ -83,7 +83,7 @@ function SponsorStrip() {
         </p>
       </div>
       <Link
-        href="/advertise/"
+        href="/advertise#sponsorships"
         className="shrink-0 text-white font-semibold px-6 py-3 rounded-lg shadow hover:opacity-90 transition-opacity"
         style={{ background: RED }}
       >
@@ -348,7 +348,7 @@ export default async function PaskoPage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/add-business/" className="text-white font-semibold px-5 py-2.5 rounded-lg" style={{ background: RED }}>Add your business</Link>
-            <Link href="/advertise/" className="border border-gray-300 hover:border-red-400 text-gray-800 font-semibold px-5 py-2.5 rounded-lg">Sponsor Pasko</Link>
+            <Link href="/advertise#sponsorships" className="border border-gray-300 hover:border-red-400 text-gray-800 font-semibold px-5 py-2.5 rounded-lg">Sponsor Pasko</Link>
           </div>
         </div>
 

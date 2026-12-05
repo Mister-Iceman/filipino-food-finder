@@ -30,11 +30,11 @@ export default function Navigation() {
   return (
     <nav className="bg-white shadow-md sticky top-0 z-50" role="navigation" aria-label="Main navigation">
       <div className="max-w-7xl mx-auto px-4">
-        <div className="flex justify-between items-center h-16 gap-4">
+        <div className="flex justify-between items-center h-16 gap-2 2xl:gap-4">
           {/* Logo */}
           <Link
             href="/"
-            className="flex items-center space-x-2 font-bold text-xl text-gray-900 hover:text-red-600 transition-colors shrink-0 whitespace-nowrap"
+            className="flex items-center space-x-2 font-bold text-lg 2xl:text-xl text-gray-900 hover:text-red-600 transition-colors shrink-0 whitespace-nowrap"
             aria-label="Filipino Food Near Me - Home"
           >
             <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f1f5-1f1ed.svg" alt="Philippine flag" className="w-7 h-7" />
@@ -42,14 +42,14 @@ export default function Navigation() {
           </Link>
 
           {/* Desktop Menu */}
-          <div className="hidden md:flex items-center gap-4">
-            <ul className="flex space-x-4 list-none">
+          <div className="hidden xl:flex items-center gap-2 2xl:gap-4">
+            <ul className="flex space-x-2.5 2xl:space-x-4 list-none">
               {showPasko && (
-                <li className="hidden lg:list-item">
+                <li>
                   <PaskoNavButton />
                 </li>
               )}
-              <li>
+              <li className="hidden 2xl:list-item">
                 <Link href="/" className="text-gray-700 hover:text-red-600 font-medium transition-colors">
                   Home
                 </Link>
@@ -84,7 +84,7 @@ export default function Navigation() {
                   Advertise
                 </Link>
               </li>
-              <li>
+              <li className="hidden 2xl:list-item">
                 <Link href="/about" className="text-gray-700 hover:text-red-600 font-medium transition-colors">
                   About
                 </Link>
@@ -107,7 +107,7 @@ export default function Navigation() {
                 onChange={(e) => setSearchValue(e.target.value)}
                 placeholder="Search..."
                 aria-label="Search Filipino food"
-                className="pl-4 pr-9 py-2 rounded-full border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#0038A8] focus:bg-white w-28 focus:w-40 transition-all duration-200"
+                className="pl-4 pr-9 py-2 rounded-full border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#0038A8] focus:bg-white w-24 2xl:w-28 focus:w-40 transition-all duration-200"
               />
               <button
                 type="submit"
@@ -120,14 +120,14 @@ export default function Navigation() {
               </button>
             </form>
 
-            {/* Social Links - Desktop (lg+ now that States link is removed) */}
-            <div className="hidden lg:flex border-l border-gray-300 pl-4">
+            {/* Social Links - Desktop (2xl+ so the menu fits at 1280px) */}
+            <div className="hidden 2xl:flex border-l border-gray-300 pl-4">
               <SocialLinks />
             </div>
           </div>
 
           {/* Mobile: search icon + hamburger */}
-          <div className="md:hidden flex items-center gap-2">
+          <div className="xl:hidden flex items-center gap-2">
             <button
               type="button"
               onClick={() => { setMobileSearchOpen(!mobileSearchOpen); setMobileMenuOpen(false) }}
@@ -147,7 +147,7 @@ export default function Navigation() {
 
             <button
               type="button"
-              className="md:hidden text-gray-700 hover:text-red-600"
+              className="xl:hidden text-gray-700 hover:text-red-600"
               aria-label="Toggle mobile menu"
               aria-expanded={mobileMenuOpen}
               onClick={() => { setMobileMenuOpen(!mobileMenuOpen); setMobileSearchOpen(false) }}
@@ -166,11 +166,11 @@ export default function Navigation() {
         </div>
 
       </div>
-      {showPaskoRibbon && <PaskoRibbon className="lg:hidden" />}
+      {showPaskoRibbon && <PaskoRibbon className="xl:hidden" />}
       <div className="max-w-7xl mx-auto px-4">
         {/* Mobile Search Bar */}
         {mobileSearchOpen && (
-          <div className="md:hidden pb-3">
+          <div className="xl:hidden pb-3">
             <form onSubmit={handleSearch} className="relative">
               <input
                 type="search"
@@ -196,7 +196,7 @@ export default function Navigation() {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden pb-4">
+          <div className="xl:hidden pb-4">
             <ul className="space-y-2 list-none">
               <li>
                 <Link href="/" className="block text-gray-700 hover:text-red-600 hover:bg-gray-50 px-4 py-2 rounded transition-colors" onClick={() => setMobileMenuOpen(false)}>

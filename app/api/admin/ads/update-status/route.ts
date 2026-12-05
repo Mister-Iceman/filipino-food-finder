@@ -34,7 +34,7 @@ async function sendApprovalEmail(contactEmail: string, contactName: string) {
               Hi ${contactName}, great news! Your featured ad has been approved and will be live within the next few hours.
             </p>
             <p style="font-size:15px;color:#374151;line-height:1.6;margin:0 0 16px 0;">
-              Your Founding Advertiser rate is locked in — it stays yours as long as your subscription remains active.
+              Thank you for being a founding advertiser.
             </p>
             <p style="font-size:15px;color:#374151;line-height:1.6;margin:0 0 24px 0;">
               Thank you for supporting the Filipino food community. Salamat! 🙏

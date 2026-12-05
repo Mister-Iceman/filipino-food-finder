@@ -71,7 +71,7 @@ export default async function PaskoArticlePage({ params }: { params: Promise<{ s
         <div className="mb-8 flex items-center gap-3 rounded-xl border border-dashed border-[#FCD116] bg-[#FFFBEA] px-4 py-3 text-sm">
           <Parol size={26} glow={false} />
           <p className="text-gray-700">
-            Pasko is presented by <Link href="/advertise/" className="font-semibold text-[#CE1126] hover:underline">your business here</Link>.
+            Pasko is presented by <Link href="/advertise#sponsorships" className="font-semibold text-[#CE1126] hover:underline">your business here</Link>.
           </p>
         </div>
 

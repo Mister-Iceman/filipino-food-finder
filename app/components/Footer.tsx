@@ -126,14 +126,14 @@ export default function Footer() {
             {/* Connect */}
             <div>
               <h3 className="text-lg font-bold mb-4">Connect</h3>
-              <p className="text-gray-400 mb-4">The first and only community Filipino food directory in America</p>
+              <p className="text-gray-400 mb-4">A community-built Filipino food directory across America</p>
               <div className="flex items-center gap-2 mb-4">
                 <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f1f5-1f1ed.svg" alt="Philippine flag" className="w-8 h-8" />
                 <span className="text-gray-300 font-medium">Filipino Food Near Me</span>
               </div>
               <a
                 href="mailto:info@filipinofoodnearme.org"
-                className="text-gray-400 hover:text-white transition-colors block mb-4"
+                className="text-gray-400 hover:text-white transition-colors block mb-4 break-all"
               >
                 info@filipinofoodnearme.org
               </a>

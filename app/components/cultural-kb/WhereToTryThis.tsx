@@ -107,12 +107,12 @@ export default function WhereToTryThis({ dishName, sponsoredBusiness }: Props) {
           <div>
             <p className="font-bold text-gray-900 text-sm">Feature Your Business Here</p>
             <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
-              Sponsor this article and get your restaurant highlighted to thousands of Filipino food lovers searching for authentic {dishName}.
+              Sponsor this article: a labeled sponsor spot next to the story of {dishName}. Enrollment opening soon.
             </p>
           </div>
         </div>
         <Link
-          href="/advertise"
+          href="/advertise#food-culture"
           className="shrink-0 text-sm font-bold px-4 py-2 rounded-lg text-white transition-opacity hover:opacity-90 whitespace-nowrap"
           style={{ background: '#62438D' }}
         >
